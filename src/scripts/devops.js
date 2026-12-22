@@ -1,5 +1,5 @@
 /* DevOps Bot demo. The bot makes its own list of checks; the visitor only guesses. It can look through the line, not reach through it. */
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],W=()=>window.World,still=matchMedia('(prefers-reduced-motion:reduce)');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],still=matchMedia('(prefers-reduced-motion:reduce)'),W=()=>still.matches?null:window.World;
 const log=$('[data-thread]'),fix=$('[data-fix]'),who=$('[data-who]'),tell=$('[data-tellsys]'),prompt=$('[data-prompt]'),choices=$('[data-choices]'),parts=$('[data-parts]'),now=$('[data-now]'),sys=$('[data-system]'),slack=$('[data-slack]'),bot=$('.sl-side img').src;
 const CASE={
  pay:{q:'why are payments failing?',metric:'Failed payments a minute',bad:46,good:1,key:1,parts:[['Error logs','Timeouts since 10:58'],['Recent changes','One, at 10:58'],['Other services','All fine']],
@@ -11,7 +11,7 @@ const CASE={
 let C=CASE.pay,run=0,state='ask',hop=0;
 const later=(ms,f)=>{const r=run;setTimeout(()=>r===run&&f(),ms)};
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const msg=(name,time,html,app)=>{const li=document.createElement('li');li.className='msg in';li.innerHTML=(app?`<img class="av" src="${bot}" alt="">`:`<i class="av a3" aria-hidden="true">Y</i>`)+`<div><p><b>${name}</b>${app?' <small>App</small>':''} <time>${time}</time></p>${html}</div>`;log.append(li);W()?.kick(slack,40,.004);return li};
+const msg=(name,time,html,app)=>{const li=document.createElement('li');li.className='msg in';li.innerHTML=(app?`<img class="av" src="${bot}" alt="">`:`<i class="av a3" aria-hidden="true">Y</i>`)+`<div><p><b>${name}</b>${app?' <small>App</small>':''} ${time&&`<time>${time}</time>`}</p>${html}</div>`;log.append(li);W()?.kick(slack,40,.004);return li};
 const first=[...log.children],asks=[...choices.children];
 
 /* ---- the graph ---- */
@@ -25,21 +25,21 @@ function calm(){sys.classList.add('calm');if(still.matches){data=data.map((_,i)=
 /* ---- the conversation ---- */
 function system(){$('[data-metric]').textContent=C.metric;now.textContent=C.bad;sys.classList.remove('calm');cancelAnimationFrame(raf);phase=Object.values(CASE).indexOf(C)*2;seed();plot();[...parts.children].forEach((li,i)=>{li.className='';li.children[0].textContent=C.parts[i][0];li.children[1].textContent='Not looked at yet'})}
 function ask(k){C=CASE[k];state='guess';system();msg('You','11:02',`<p><mark>@DevOps Bot</mark> ${esc(C.q)}</p>`);
- later(260,()=>{const m=msg('DevOps Bot','11:02','<p><em>checking if this is already being looked at…</em></p>',true);m.dataset.live='';prompt.textContent='Where would you look first? A guess: the bot makes its own list.';choices.replaceChildren(...C.parts.map((p,i)=>button(p[0],()=>look(i,m))));choices.firstChild.focus({preventScroll:true})})}
+ later(260,()=>{const m=msg('DevOps Bot','11:02','<p><svg class="eyes" viewBox="0 0 24 16" aria-hidden="true"><ellipse cx="6.500" cy="8" rx="5" ry="7"/><ellipse cx="17.500" cy="8" rx="5" ry="7"/><circle cx="8" cy="9.500" r="2.300"/><circle cx="19" cy="9.500" r="2.300"/></svg> <em>checking if this is already being looked at…</em></p>',true);m.dataset.live='';prompt.textContent='Where would you look first? A guess: the bot makes its own list.';choices.replaceChildren(...C.parts.map((p,i)=>button(p[0],()=>look(i,m))));choices.firstChild.focus({preventScroll:true})})}
 const button=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;return b};
-function look(guess,m){state='look';prompt.textContent='It is looking. It can read all of this and change none of it.';choices.replaceChildren();const names=['Read the question',...C.parts.map(p=>p[0]),'Write the summary'],body=m.querySelector('div');let at=1;
+function look(guess,m){state='look';prompt.tabIndex=-1;if(choices.contains(document.activeElement))prompt.focus({preventScroll:true});prompt.textContent='It is looking. It is allowed to read this, not to change it.';choices.replaceChildren();const names=['Read the question',...C.parts.map(p=>p[0]),'Write the summary'],body=m.querySelector('div');let at=1;
  const list=()=>{body.querySelectorAll('ul,p:not(:first-child)').forEach(e=>e.remove());const u=document.createElement('ul');u.className='todo';names.forEach((n,i)=>{const l=document.createElement('li');l.className=i<at?'ok':i===at?'now':'';l.textContent=n;u.append(l)});body.append(u)};
  const next=()=>{list();const li=parts.children[at-1];if(at<=3){li.className='reading';li.children[1].textContent='The bot is reading this';const r=li.getBoundingClientRect(),q=slack.getBoundingClientRect();W()?.splashAt(r.left+r.width/2,(q.bottom+r.top)/2,520);later(820,()=>{li.className=at-1===C.key?'key':'read';li.children[1].textContent=C.parts[at-1][1];at++;next()})}else later(600,()=>found(guess,m))};next()}
-function found(g,m){m.remove();msg('DevOps Bot','11:03',`<p><mark>@you</mark> <b>${esc(C.title)}</b></p><p><em>${esc(C.line)}</em></p><dl>${C.details.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`,true);
+function found(g,m){m.remove();msg('DevOps Bot','',`<p><mark>@you</mark> <b>${esc(C.title)}</b></p><p><em>${esc(C.line)}</em></p><dl>${C.details.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`,true);
  prompt.textContent=g===C.key?`Your guess was the one that mattered: ${C.parts[g][0].toLowerCase()}.`:`You guessed ${C.parts[g][0].toLowerCase()}. It was ${C.parts[C.key][0].toLowerCase()} that mattered.`;
- choices.replaceChildren(button('Ask something else',reset));state='fix';fix.textContent=C.fix;fix.disabled=false;who.disabled=false;who.querySelector('[value=bot]').checked=true;$('[data-empty]').hidden=true;tell.textContent='Drag the fix onto the line, or press it.';
+ choices.replaceChildren(button('Ask something else',reset));state='fix';fix.textContent=C.fix;fix.disabled=false;if(document.activeElement===prompt)later(80,()=>fix.focus({preventScroll:true}));who.disabled=false;who.querySelector('[value=bot]').checked=true;$('[data-empty]').hidden=true;tell.textContent='Drag the fix onto the line, or press it.';
  if(W()){W().reset(fix);W().refresh();W().set(fix,{firm:true,give:80});const p=W().where(fix);W().set(fix,{y:p.y-190-document.querySelector('main').getBoundingClientRect().top,a:.25,vy:0,land:true})}}
 const asBot=()=>who.querySelector('[value=bot]').checked;
 /* Pressing the card tosses it at the line. */
 const arm=()=>W()?.set(fix,{firm:asBot()||state==='done',give:asBot()?80:-4});
 fix.addEventListener('lift',arm);
 fix.onclick=()=>{if(state!=='fix')return W()?.free(fix,0,-420);arm();if(W())return W().free(fix,hop++%2?-30:30,!asBot()&&W().where(fix).mode==='free'?420:-430,{w:hop%2?.8:-.8});asBot()?held():made()};
-const held=()=>{if(state!=='fix'||!asBot())return;tell.textContent='The line held. The bot can look, but it cannot change anything. Try it as a person.';who.classList.add('next')};
+const held=()=>{if(state!=='fix'||!asBot())return;tell.textContent='The line held. The bot is allowed to look, not to change. Try it as a person.';who.classList.add('next')};
 fix.addEventListener('rest',held);
 const made=()=>{if(state!=='fix')return;state='done';who.classList.remove('next');who.disabled=true;later(still.matches||!W()?0:420,()=>{calm();W()?.kick(sys,150,.01);tell.textContent=`You made the change. ${C.done}`;prompt.textContent=`${C.done} You made the change, not the bot.`})};
 fix.addEventListener('through',made);

@@ -28,7 +28,12 @@ function refresh(){
 
 /* ---- the laws ---- */
 const push=(b,rx,ry,jx,jy)=>{b.vx+=jx*b.im;b.vy+=jy*b.im;b.w+=(rx*jy-ry*jx)*b.ii};
-const live=b=>b.shown&&b.mode!=='home'&&b.y>-L.top-500&&b.y<-L.top+innerHeight+230;
+/* The line only moves within 240px of the screen: nothing may lean on it further out. The pile in the opening sleeps and wakes as one. */
+let heap=[],top=0,low=0;
+const within=(a,z)=>a>-L.top-130&&z<-L.top+innerHeight+130,live=b=>b.shown&&b.mode!=='home'&&(b.mode==='held'||(b.stay&&!lost(b)?within(top,low):within(b.y,b.y)));
+/* An opening name that has left the bend. */
+const lost=b=>b.y>b.hy+innerHeight*.45||!b.tame&&(b.side!==b.s0||b.x<L.W*(innerWidth<720?.05:.13));
+const away=y=>y+L.top<-60||y+L.top>innerHeight+60;
 let act=[];
 onStep(h=>{
  if(!ready)return;const {X,Y,NX,NY,U,V}=L;
@@ -44,6 +49,7 @@ onStep(h=>{
   /* the line */
   b.li=near(b.x,b.y);const i0=b.li,dc=(b.x-X[i0])*NX[i0]+(b.y-Y[i0])*NY[i0],rad=(Math.abs(b.wd*(c*NX[i0]+s*NY[i0]))+Math.abs(b.ht*(-s*NX[i0]+c*NY[i0])))/2;
   const past=rad-b.side*dc; // how far its near face is beyond the resting skin
+  if(b.tame&&past>rad*1.4){const q=(past-rad*1.4)*b.side,v=b.side*(b.vx*NX[i0]+b.vy*NY[i0]);b.x+=NX[i0]*q;b.y+=NY[i0]*q;if(v<0){b.vx-=b.side*NX[i0]*v;b.vy-=b.side*NY[i0]*v}} // squeezed, but never through
   if(past>-60){let n=0;const K=Math.min(9e4,b.m*LINE/b.nl),C=Math.min(120,b.m*38/b.nl); // more would shake the light points of the line
   
    if(!b.firm&&!b.tame&&past>b.give&&past<b.give+rad*2){const dir=-b.side,v=Math.abs(b.vx*NX[i0]+b.vy*NY[i0]);b.side=dir;cross(i0,dir,Math.max(500,v));b.el.dispatchEvent(new CustomEvent('through',{detail:dir}))}
@@ -69,8 +75,7 @@ function touch(A,B,h){const dx=A.x-B.x,dy=A.y-B.y;let nx=0,ny=0,deep=1e9;
  if(!hit.length)hit.push([(A.x+B.x)/2,(A.y+B.y)/2,deep]);
  A.near=B.near=1;
  const m=1/(A.im+B.im),k=Math.min(1.4,3/hit.length);
- for(const [x,y,pen] of hit){const ax=x-A.x,ay=y-A.y,bx=x-B.x,by=y-B.y,vx=A.vx-A.w*ay-B.vx+B.w*by,vy=A.vy+A.w*ax-B.vy-B.w*bx,vn=vx*nx+vy*ny,f=Math.max(0,m*BODY*.7*Math.min(pen,18)-m*34*vn)*k,t=clamp((vx*ny-vy*nx)*m*9*k,-.45*f,.45*f),jx=(nx*f-ny*t)*h,jy=(ny*f+nx*t)*h;if(vn<-KNOCK)A.age=B.age=0;push(A,ax,ay,jx,jy);push(B,bx,by,-jx,-jy)}
- const o=Math.min(deep-1,6)*0*h*m;if(o>0){if(A.mode==='free'){A.x+=nx*o*A.im;A.y+=ny*o*A.im}if(B.mode==='free'){B.x-=nx*o*B.im;B.y-=ny*o*B.im}}}
+ for(const [x,y,pen] of hit){const ax=x-A.x,ay=y-A.y,bx=x-B.x,by=y-B.y,vx=A.vx-A.w*ay-B.vx+B.w*by,vy=A.vy+A.w*ax-B.vy-B.w*bx,vn=vx*nx+vy*ny,f=Math.max(0,m*BODY*.7*Math.min(pen,18)-m*34*vn)*k,t=clamp((vx*ny-vy*nx)*m*9*k,-.45*f,.45*f),jx=(nx*f-ny*t)*h,jy=(ny*f+nx*t)*h;if(vn<-KNOCK)A.age=B.age=0;push(A,ax,ay,jx,jy);push(B,bx,by,-jx,-jy)}}
 
 /* ---- once a frame ---- */
 onFrame(dt=>{
@@ -79,19 +84,23 @@ onFrame(dt=>{
   for(let k=0;k<n;k++){const q=1/Math.sqrt(t.m);t.vx+=(-190*q*t.x-11*t.vx+(t.held?t.px*900:0))*h;t.vy+=(-190*q*t.y-11*t.vy+(t.held?t.py*900:0))*h;t.w+=(-210*q*t.a-10*t.w+(t.held?t.pa*900:0))*h;t.x+=t.vx*h;t.y+=t.vy*h;t.a+=t.w*h}
   t.y=clamp(t.y,-22,22);t.x=clamp(t.x,-22,22);
   const go=t.held||Math.abs(t.x)+Math.abs(t.y)+Math.abs(t.a)*300>.06||Math.abs(t.vx)+Math.abs(t.vy)>2;if(go){busy=true;t.lit=true;t.el.style.transform=T(t.x,t.y,t.a)}else if(t.lit){t.x=t.y=t.a=t.vx=t.vy=t.w=0;t.lit=false;t.el.style.transform=''}}
+ top=1e9;low=-1e9;for(const b of heap)if(b.mode==='free'&&!lost(b)){top=Math.min(top,b.y);low=Math.max(low,b.y)}
  act=bodies.filter(live);moved=0;let slow=true;
  for(const b of bodies){if(!b.shown)continue;
   if(b.mode==='home'){for(let k=0;k<n;k++){
     if(b.land){b.vy+=G*h;b.y+=b.vy*h;b.a*=1-7*h;if(b.y>b.hy){b.y=b.hy;if(b.vy>240)b.vy*=-.36;else{b.vy=0;b.land=false;b.a=0}}}
     else{b.vx+=(-260*(b.x-b.hx)-18*b.vx)*h;b.vy+=(-260*(b.y-b.hy)-18*b.vy)*h;b.w+=(-260*b.a-18*b.w)*h;b.x+=b.vx*h;b.y+=b.vy*h;b.a+=b.w*h}}
    if(!b.land&&Math.abs(b.x-b.hx)+Math.abs(b.y-b.hy)+Math.abs(b.a)*50<.12&&Math.abs(b.vx)+Math.abs(b.vy)<3){b.x=b.hx;b.y=b.hy;b.a=b.vx=b.vy=b.w=0}else busy=true}
-  else{if(b.mode==='free'&&(!b.stay||b.y>b.hy+innerHeight*.45))moved++;if(b.mode==='held'||act.includes(b)&&(Math.abs(b.vx)+Math.abs(b.vy)>9||Math.abs(b.w)>.12))slow=false}
+  else{if(b.stay&&b.mode==='free'&&b.s0){
+    /* Settled in the bend again: it belongs there. Fallen out of sight: it goes back while nobody is looking, so names never follow a reader down the page. */
+    if(!lost(b)){if(!b.tame&&b.touch&&b.age>1&&Math.abs(b.vx)+Math.abs(b.vy)<60)b.tame=true}else if(away(b.y)&&away(b.hy)){b.x=b.hx;b.y=b.hy;b.a=b.vx=b.vy=b.w=0;b.side=b.s0;b.tame=true}}
+   if(b.mode==='free'&&(!b.stay||lost(b)))moved++;if(b.mode==='held'||act.includes(b)&&(Math.abs(b.vx)+Math.abs(b.vy)>9||Math.abs(b.w)>.12))slow=false}
   const out=b.mode!=='home';if(out!==b.out)b.el.classList.toggle('loose',b.out=out);const dx=b.x-b.lx,dy=b.y-b.ly;b.drawn=[dx,dy];const s=T(dx,dy,b.a);if(s!==b.last)b.el.style.transform=b.last=s}
  quiet=slow?quiet+dt:0;if(quiet>.45)for(const b of act)b.vx=b.vy=b.w=0;else if(act.length)busy=true;
  tidy.hidden=!moved;return busy});
 /* A page that starts or stops carries everything on it along, like a tray. */
 onScroll(a=>{if(!ready||Math.abs(a)<60)return;const k=clamp(a,-1500,1500);for(const t of tights)if(t.shown){t.vy-=k*.07/t.m**.4;t.w+=k*.00016*(t.w0>400?1:1.8)}
- for(const b of bodies)if(b.shown){if(b.mode==='home'){if(!b.land){b.vy-=k*.09;b.w+=k*.0012*(b.wd%2<1?1:-1)}}else if(b.mode==='free'){if(a>0?0:1)b.vy+=k*.3;b.w+=k*.0011}}quiet=0});
+ for(const b of bodies)if(b.shown&&(b.mode==='home'||live(b))){if(b.mode==='home'){if(!b.land){b.vy-=k*.09;b.w+=k*.0012*(b.wd%2<1?1:-1)}}else if(b.mode==='free'){if(a<0)b.vy=Math.min(b.vy,Math.max(b.vy+k*.3,b.stay?-380:-650));b.w=clamp(b.w+k*.0011,-2.5,2.5)}}quiet=0});
 
 /* ---- hands ---- */
 let grab=null,pile=()=>{};
@@ -115,7 +124,7 @@ addEventListener('click',e=>{const b=byEl.get(e.target.closest?.('[data-loose]')
 /* ---- tidy up ---- */
 const tidy=document.querySelector('[data-tidy]');
 const home=b=>{b.mode='home';b.land=false;if(Math.abs(b.y-b.hy)>innerHeight){b.x=b.hx;b.y=b.hy;b.a=0;b.vx=b.vy=b.w=0}b.a=Math.atan2(Math.sin(b.a),Math.cos(b.a))};
-tidy.onclick=()=>{if(bodies.some(b=>b.stay&&b.y>b.hy+innerHeight*.45))pile();for(const b of bodies)if(b.shown&&b.mode!=='home'&&!b.stay)home(b);tidy.hidden=true;wake()};
+tidy.onclick=()=>{if(bodies.some(b=>b.stay&&lost(b)))pile();for(const b of bodies)if(b.shown&&b.mode!=='home'&&!b.stay)home(b);tidy.hidden=true;wake()};
 
 /* ---- for the demos ---- */
 const world=window.World={info,refresh,splashAt,
@@ -131,10 +140,10 @@ const world=window.World={info,refresh,splashAt,
 /* ---- begin ---- */
 start();
 if(!still.matches){refresh();ready=true;document.fonts?.ready.then(refresh);document.fonts?.addEventListener('loadingdone',refresh);let w0=L.W;onMeasure(()=>{refresh();if(L.W!==w0){w0=L.W;pile()}});
- const heap=[...document.querySelectorAll('[data-heap] [data-loose]')].map(e=>byEl.get(e));for(const b of heap)b.stay=b.tame=true;
+ heap=[...document.querySelectorAll('[data-heap] [data-loose]')].map(e=>byEl.get(e));for(const b of heap)b.stay=b.tame=true;
  /* The names in the opening let go one after another and settle in the bend of the line. */
  let fell=false;pile=()=>{if(!fell)return;for(const b of heap){home(b);b.x=b.hx;b.y=b.hy;b.a=0;b.tame=true}fall()};
- const fall=()=>{fell=true;const mid0=L.W*(innerWidth<720?.5:.43);heap.forEach((b,i)=>setTimeout(()=>{if(b.mode==='home')world.free(b.el,(mid0-b.x)*1.4,0,{w:(i%2?-.35:.3)})},50+55*(heap.length-1-i)))};
+ const fall=()=>{fell=true;const mid0=L.W*(innerWidth<720?.5:.43);heap.forEach((b,i)=>setTimeout(()=>{if(b.mode==='home')world.free(b.el,(mid0-b.x)*1.4,0,{w:(i%2?-.35:.3)});b.s0=b.side},50+55*(heap.length-1-i)))};
  new IntersectionObserver((q,o)=>{if(q[0].isIntersecting){o.disconnect();fall()}},{threshold:.4}).observe(document.querySelector('[data-heap]'));
  /* A project's logo drops into its place the first time its section is seen. */
  const seen=new IntersectionObserver((q,o)=>{for(const e of q)if(e.isIntersecting){o.unobserve(e.target);const b=byEl.get(e.target);b.el.style.opacity='';if(b.mode==='home'){b.y=b.hy-150;b.a=-.5;b.vy=0;b.land=true;wake()}}},{rootMargin:'0px 0px -22% 0px'});

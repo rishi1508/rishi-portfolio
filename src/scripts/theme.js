@@ -9,8 +9,11 @@ const pour=(x,y)=>{const far=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,inne
   for(let m=0;m<M;m++){const a=m/M*2*Math.PI,down=Math.max(0,Math.sin(a)),q=r*(1+wob*(.2*down*(1-t)+.055*Math.sin(5*a+1+t*3)+.035*Math.sin(11*a-t*5)*(.4+down)));pt.push(`${(x+Math.cos(a)*q).toFixed(1)}px ${(y+Math.sin(a)*q).toFixed(1)}px`)}
   out.push(`polygon(${pt.join(',')})`)}return out};
 let turn=null;
+const back=()=>{turn.back=!turn.back;turn.anim?.reverse();set(turn.back?turn.from:!turn.from)};
+/* While the colours pour, the browser gives every press to the page itself: find the ones meant for the button. */
+addEventListener('click',e=>{if(!turn||tb.contains(e.target))return;const b=tb.getBoundingClientRect();if(e.clientX>b.left&&e.clientX<b.right&&e.clientY>b.top&&e.clientY<b.bottom)back()});
 tb.onclick=()=>{const to=!dark();
- if(turn){turn.back=!turn.back;turn.anim?.reverse();set(turn.back?turn.from:!turn.from);return}
+ if(turn)return back();
  if(!document.startViewTransition)return set(to);
  const t=turn={from:!to,back:false,anim:null},v=document.startViewTransition(()=>set(to));
  v.ready.then(()=>{const b=tb.getBoundingClientRect(),o={pseudoElement:'::view-transition-new(root)',duration:calm.matches?200:580,fill:'both'};

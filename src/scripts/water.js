@@ -64,7 +64,7 @@ function touchSkin(dt){
  return Math.abs(d)<NEAR*1.500}
 
 /* While it is pressed, the skin lies over the round tip and cannot fall back through it. */
-function lay(){const i=P.i,s=P.side,n=2+Math.ceil(P.r/GAP);for(let j=Math.max(lo,i-n);j<=Math.min(hi,i+n);j++){const ax=P.x-X[j],ay=P.y-Y[j],a=ax*NY[j]-ay*NX[j],q=P.r*P.r-a*a;if(q<=0)continue;let u=ax*NX[j]+ay*NY[j]-s*Math.sqrt(q);if(P.hold)u=70*Math.tanh(u/70);if(s*(U[j]-u)>0){U[j]=u;if(s*V[j]>0)V[j]=0}}}
+function lay(){const i=P.i,s=P.side,n=2+Math.ceil(P.r/GAP);for(let j=Math.max(lo,i-n);j<=Math.min(hi,i+n);j++){const ax=P.x-X[j],ay=P.y-Y[j],a=ax*NY[j]-ay*NX[j],q=P.r*P.r-a*a;if(q<=0)continue;let u=ax*NX[j]+ay*NY[j]-s*Math.sqrt(q);if(P.hold)u=110*Math.tanh(u/110);if(s*(U[j]-u)>0){U[j]=u;if(s*V[j]>0)V[j]=0}}}
 /* Steps above 4.7 ms make the sum unstable: 2ch + (2h SPEED/GAP)^2 must stay under 4, with c = DRAG + edge soak + 4 THICK. */
 function step(dt){const T=(SPEED/GAP)**2,n=Math.ceil(dt/.0045),h=dt/n;
  for(let k=0;k<n;k++){let pu=U[lo-1]||0,pv=V[lo-1]||0;for(let i=lo;i<=hi;i++){const u=U[i],v=V[i],e=Math.min(i-lo,hi-i),soak=e<20?(20-e)*3:0;const a=T*(pu-2*u+U[i+1])-PULL*u-(DRAG+soak)*v+THICK*(pv-2*v+V[i+1]);pu=u;pv=v;V[i]=v+a*h}for(let i=lo;i<=hi;i++)U[i]+=V[i]*h;if(P.press)lay()}

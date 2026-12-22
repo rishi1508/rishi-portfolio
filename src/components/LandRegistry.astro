@@ -1,0 +1,12 @@
+---
+/* Land registry: the owner approves a transfer, a record joins the chain, and changing an old record breaks it. */
+const rec = [['Owner', 'Meera'], ['For sale', 'Meera'], ['Asked by', 'Arjun'], ['Sold to', 'Arjun']];
+---
+<div class="lr" data-far data-lr data-tight data-edge>
+<div class="lr-map"><svg viewBox="0 0 640 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#A7C98B" d="M-6-6H200L176 120-6 146z"/><path fill="#D9E5A3" d="M200-6H420L404 98 176 120z"/><path fill="#8FBF86" d="M420-6H646V72L404 98z"/><path fill="#E8D98A" d="M-6 146L176 120 196 256H-6z"/><path fill="#F6CB3A" d="M176 120L404 98 424 256H196z"/><path fill="#A7C98B" d="M404 98L646 72V256H424z"/><g fill="#4F8F5B"><circle cx="66" cy="52" r="17"/><circle cx="98" cy="76" r="12"/><circle cx="548" cy="30" r="15"/></g><path class="n" d="M18 176c40 8 90-10 146-8M20 208c40 8 90-10 150-8"/></svg>
+<div class="lr-who a" data-lr-from><b>Meera</b><i class="lr-slot" data-lr-start></i></div>
+<div class="lr-who b" data-lr-to><b>Arjun</b><i class="lr-slot"><i class="deed" data-loose data-snug data-weight="1.2" data-lr-deed>Plot 14</i></i></div>
+<p class="lr-own">Owner: <b data-lr-owner>Arjun</b></p></div>
+<ol class="lr-chain">{rec.map(([t, n], i) => <li data-lr-cell={i}><i class="lr-over" data-lr-over></i><i class="lr-low" data-lr-low></i><div class="blk" data-loose data-snug data-weight="1.4" data-blk={i}><b>{t}</b><span data-lr-name>{n}</span><small>Seal <em data-lr-seal>····</em></small><small>After <em data-lr-after>····</em></small></div></li>)}</ol>
+<div class="lr-tell"><p role="status" tabindex="-1" data-lr-say>Each record carries the seal of the one before it, so an old record cannot be changed without breaking the chain.</p><button type="button" class="needs-js" data-lr-go>Approve the transfer</button></div>
+</div>

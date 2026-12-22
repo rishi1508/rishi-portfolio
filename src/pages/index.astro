@@ -9,8 +9,8 @@ import AuditHub from '../components/AuditHub.astro';
 import SeatBot from '../components/SeatBot.astro';
 import TenantHub from '../components/TenantHub.astro';
 import { polygon } from '../lib/course';
-import centient from '../pictures/centient.svg?raw';
-import land from '../pictures/land-registry.svg?raw';
+import Centient from '../components/Centient.astro';
+import LandRegistry from '../components/LandRegistry.astro';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/'), icon = `${base}icons/`;
 /* The opening's projects, heaviest first. */
 const all = [['vyaam', 'Vyaam', 'vyaam.svg'], ['tarkash', 'Tarkash', 'tarkash.svg'], ['devops-bot', 'DevOps Bot', 'devops-bot-144.webp'], ['tenanthub', 'TenantHub', 'tenanthub.svg'], ['seat-bot', 'Claude seat bot', 'seat-bot-144.webp'], ['audithub', 'AuditHub', 'audithub.svg'], ['agentrykit', 'AgentryKit', 'agentrykit.svg'], ['centient', 'Centient', 'centient.svg'], ['land-registry', 'Land registry', 'land-registry.svg']];
@@ -29,7 +29,7 @@ const work = [
     say: 'Sets up the main parts a new client company needs, from one screen, then checks its own work.',
     big: 'About 30 minutes', fig: 'to build and check a new setup, down from about a week from start to finish.' },
   { id: 'seat-bot', side: 'l', p: 'l', d: '.62 .42 0 1 h', n: '.93 .93 0 1', name: 'Claude seat bot', img: 'seat-bot-216.webp', date: 'April to November 2026',
-    say: 'Let colleagues take turns with a shared number of Claude licences, called seats. When one turn ended, the next one started by itself.',
+    say: 'Let colleagues take turns with a limited number of Claude licences, called seats. When one turn ended, the next one started by itself.',
     big: '97%', fig: 'of about 11,000 bookings were assigned by the bot.' },
   { id: 'audithub', side: 'r', p: 'r', d: '.42 .62 0 1 h', n: '.93 .07 0 1 h', name: 'AuditHub', img: 'audithub.svg', date: 'September 2026',
     say: 'Drafts answers to the long security questionnaires clients send, using answers the company approved before.',
@@ -76,8 +76,8 @@ const work = [
 <div class="g" style="--c:42%" id="experience"><div class="L"><h2 data-tight class="part" id="projects">More projects</h2><p class="intro">Ideas I wanted to see working.</p><h3 class="big" id="agentrykit" data-tight><img data-loose src={`${icon}agentrykit.svg`} alt="" width="84" height="84" loading="lazy">AgentryKit</h3><p class="say">Lets one person run a team of AI coding agents.</p><p>Each agent works on its own copy of the code. Nothing joins the main code until the project’s checks pass. By default, nothing is published until you say yes.</p></div>
 <figure class="R"><AgentryKit /><figcaption>Illustration, invented tasks, sped up</figcaption></figure></div></section>
 <section class="pl pair" data-tone="more" aria-label="More projects, continued"><Course d=".42 .5 0 1" n=".93 .93 0 1" />
-<div class="g" style="--c:50%"><div class="L"><h3 class="big" id="centient" data-tight><img data-loose src={`${icon}centient.svg`} alt="" width="84" height="84" loading="lazy">Centient</h3><p class="say">A money tracker that fills itself in.</p><p>It turns payment alerts into a record of spending, asks one question when it is unsure, and can show the entries behind a total. A private Android app.</p><figure data-tight="grab" data-edge><Fragment set:html={centient} /><figcaption>Example data</figcaption></figure></div>
-<div class="R"><h3 class="big" id="land-registry" data-tight><img data-loose src={`${icon}land-registry.svg`} alt="" width="84" height="84" loading="lazy">Land registry</h3><p class="say">A shared record of who owns which plot of land, kept on a blockchain.</p><p>My final-year project, runners-up in a competition arranged by Secure Meters. <a href="https://github.com/rishi1508/land-registry-blockchain" rel="noopener">Source on GitHub</a></p><figure data-tight="grab" data-edge><Fragment set:html={land} /><figcaption>Illustration, invented data</figcaption></figure></div></div></section>
+<div class="g" style="--c:50%"><div class="L"><h3 class="big" id="centient" data-tight><img data-loose src={`${icon}centient.svg`} alt="" width="84" height="84" loading="lazy">Centient</h3><p class="say">A money tracker that fills itself in.</p><p>With permission, it reads payment messages on the phone. It asks when it is unsure, and can show the payments behind any total. A private Android app.</p><figure id="ct-demo"><Centient /><figcaption>Example data, simplified</figcaption></figure></div>
+<div class="R"><h3 class="big" id="land-registry" data-tight><img data-loose src={`${icon}land-registry.svg`} alt="" width="84" height="84" loading="lazy">Land registry</h3><p class="say">A shared record of who owns which plot of land, kept on a blockchain.</p><p>My final-year project, runners-up in a competition arranged by Secure Meters.</p><figure id="lr-demo"><LandRegistry /><figcaption>Illustration, invented data</figcaption></figure></div></div></section>
 
 <section class="pr both" id="about" data-tone="more" aria-label="How I build, and recognition"><Course d=".5 .5 0 1" n=".93 .07 0 1 h" />
 <div class="g" style="--c:50%" id="start"><div class="L" id="approach"><h2 data-tight class="part">How I build</h2><ul class="rows">

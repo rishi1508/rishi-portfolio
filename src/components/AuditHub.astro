@@ -1,19 +1,19 @@
 ---
-/* AuditHub: past approved answers fill the sheet; a person decides the two that are not sure, then approves it. */
+/* AuditHub: past approved answers fill the sheet; a person checks the one that is not sure and writes the one that has no answer, then approves it. */
 const rows = [
   ['Do staff get security training?', 'Yes, every year', 'ok', 'Accepted by AI'],
   ['Are backups tested?', 'Yes, every quarter', 'ok', 'Accepted by AI'],
   ['How long are logs kept?', '90 days', 'chk', 'Check'],
-  ['Who can open client files?', 'All staff', 'you', 'Needs you'],
+  ['Who can open client files?', '', 'you', 'Needs you'],
 ];
 ---
 <div class="ah app-ui" data-far data-ah data-at="start" data-tight data-edge>
 <header><b>Questionnaire, Maple and Finch</b><span class="pill" data-ah-state>In review</span></header>
 <div class="ah-sheet"><p class="ah-n" data-ah-n>2 of 4 decided</p>
-<ol>{rows.map(([q, a, c, t], i) => <li data-r={i} class={c}><p>{q}</p><span class="ah-cell" data-cell={i}><u>Blank</u><i class={`pc ${c}`} data-loose data-snug data-weight="1.1" data-pc={i}>{a}</i></span><span class="pill" data-pill>{t}</span></li>)}</ol></div>
+<ol>{rows.map(([q, a, c, t], i) => <li data-r={i} class={c}><p>{q}</p><span class="ah-cell" data-cell={i}><u>Blank</u><i class={`pc ${c}${a ? '' : ' gone'}`} data-loose data-snug data-weight="1.1" data-pc={i}>{a}</i></span><span class="pill" data-pill>{t}</span></li>)}</ol></div>
 <div class="ah-side">
 <div class="ah-pile" data-ah-pile><h4>Past approved answers</h4><div class="ah-stack"><i class="pc x" aria-hidden="true"></i><i class="pc y" aria-hidden="true"></i>{rows.map((_, i) => <i class="stk" data-stk={i} style={`--i:${i}`}></i>)}</div><p>The company has answered questions like these before.</p></div>
-<form class="ah-panel" data-ah-panel hidden><h4 data-ah-q></h4><label><span>Short answer</span><input type="text" maxlength="22" autocomplete="off" spellcheck="false" data-ah-a></label><div class="ah-why"><b>Why this answer</b><p><span class="pill" data-ah-conf></span> <span data-ah-src></span></p><p data-ah-why></p></div></form>
+<form class="ah-panel" data-ah-panel hidden><h4 data-ah-q></h4><label><span>Short answer</span><input type="text" maxlength="24" autocomplete="off" spellcheck="false" data-ah-a></label><button type="button" class="ah-fill" data-ah-fill hidden>Fill in: Only the project team</button><div class="ah-why"><b>Why this answer</b><p><span class="pill" data-ah-conf></span> <span data-ah-src></span></p><p data-ah-why></p></div></form>
 <div class="ah-end" data-ah-end hidden><h4 data-ah-h></h4><p data-ah-t></p></div>
 <div class="ah-do"><button type="button" class="yes needs-js" data-ah-go>Draft the answers</button><button type="button" class="no" data-ah-no hidden>Reject</button></div>
 <p class="ah-say" role="status" data-ah-say></p></div>

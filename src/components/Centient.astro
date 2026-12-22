@@ -1,0 +1,16 @@
+---
+/* Centient: a payment message becomes an entry. It asks until it has seen the same answer three times, then saves by itself, with an undo. */
+const rows = [['Eating out', '1,620'], ['Groceries', '1,860'], ['Transport', '340']];
+---
+<div class="ct app-ui" data-far data-ct data-tight data-edge>
+<div class="ct-tray"><div class="ct-in"><i class="ct-spot" data-ct-spot></i><i class="ct-up" data-ct-up></i>{['240', '180'].map(a => <i class="slip" data-loose data-snug data-weight="1.1" data-slip><b>₹{a} paid</b>to Corner Cafe</i>)}</div>
+<div class="ct-tell"><p role="status" tabindex="-1" data-ct-say>Two messages about Corner Cafe, both added to Eating out.</p><button type="button" class="ct-go needs-js" data-ct-go>Read the message</button></div></div>
+<div class="ct-app" data-ct-app>
+<h4>Needs you</h4>
+<div class="ct-need"><p class="ct-none" data-ct-none>Nothing needs you.</p>
+<div class="ct-card off" data-ct-card data-tight><p class="ct-l"><b>Corner Cafe</b><b data-ct-amt>₹240</b></p><p class="ct-s">22 Dec · <span data-ct-cat>Eating out</span></p><div class="ct-do"><button type="button" class="ok" data-ct-ok>Looks right</button><button type="button" data-ct-change>Change category</button></div><i class="ct-at" data-ct-at></i></div></div>
+<h4>Where it went in December</h4>
+<ul class="ct-rows">{rows.map(([n, t], r) => <li data-ct-row={r}><button type="button" aria-label={`${n}, ₹${t}. Show the payments`} data-ct-open={r}><span>{n}</span><b data-ct-total>₹{t}</b></button>{[0, 1].map(i => <i class="ct-hole" data-hole={i}>{r === 0 && <i class="paid" data-loose data-snug data-chip={i}>₹{i ? 180 : 240}</i>}</i>)}</li>)}</ul>
+<div class="ct-clip"><p class="ct-bar" data-ct-bar aria-hidden="true"><span role="status" data-ct-saved></span><button type="button" data-ct-undo>Undo</button></p>
+<div class="ct-sheet" role="dialog" aria-labelledby="ct-st" aria-hidden="true" data-ct-sheet><h4 id="ct-st" tabindex="-1" data-ct-st></h4><p class="ct-s" data-ct-sum></p><ul data-ct-list></ul><button type="button" class="ct-x" data-ct-x>Close</button></div></div>
+</div></div>

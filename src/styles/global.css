@@ -2,11 +2,7 @@
 @font-face{font-family:LitA;src:local('Georgia')}
 @font-face{font-family:LitB;src:local('Liberation Serif'),local('Times New Roman');size-adjust:113%}
 :root{color-scheme:light dark;
---wash:light-dark(#E8EEF6,#0F1A33);--deep:light-dark(#DDE6F2,#132142);--surface:light-dark(#F7FAFD,#182850);
---line:light-dark(#C3D0E3,#2A3D68);--edge:light-dark(#7386A6,#7488B0);--ink:light-dark(#13254A,#E6ECF6);
---indigo:light-dark(#2D58A8,#8FB0EC);--indigo2:light-dark(#234A93,#A9C3F2);--on:light-dark(#fff,#0F1A33);
---slate:light-dark(#4F5F7A,#A3B0C8);--gold:light-dark(#E3A33A,#F0B451);--goldsoft:light-dark(#FBEBCF,#3A3226);
---add:light-dark(#1F6B45,#7FD3A4);--del:light-dark(#A23B3B,#F29B9B);
+--ink:light-dark(#0A2E38,#E4F1EE);--wash:light-dark(#DCE9E6,#072E38);
 --out:cubic-bezier(.23,1,.32,1);--move:cubic-bezier(.77,0,.175,1);
 --head:Bricolage,'Liberation Sans',Arial,sans-serif;--text:Literata,LitA,LitB,serif;--mono:ui-monospace,Menlo,Consolas,'Liberation Mono',monospace;
 --wide:min(100rem,100% - 2*clamp(1rem,4vw,4rem))}
@@ -17,21 +13,14 @@ body{margin:0;background:var(--wash);color:var(--ink);font:400 1.125rem/1.6 var(
 h1,h2,h3,p,ul,ol,dl,dd,figure,pre{margin:0;padding:0}ul,ol{list-style:none}p{text-wrap:pretty}
 h1,h2,h3{font-family:var(--head);text-wrap:balance}
 img,svg{display:block;max-width:100%;height:auto}
-a{color:var(--indigo);text-underline-offset:.18em}
-:focus-visible{outline:3px solid var(--indigo);outline-offset:3px;border-radius:4px}
+a{color:var(--ink);text-underline-offset:.18em}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:4px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:absolute;top:-5rem;left:1rem;background:var(--ink);color:var(--wash);padding:.7rem 1rem;z-index:9}.skip:focus{top:1rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:.6rem 1.35rem;border:1px solid transparent;border-radius:6px;font:600 1rem var(--head);text-decoration:none;cursor:pointer;touch-action:manipulation;transition:background-color .12s,border-color .12s,color .12s}
-.top{height:4rem;display:flex;align-items:center;justify-content:space-between;font-family:var(--head)}
-.top nav{display:flex;align-items:center;gap:.25rem}
-.top a,.top button{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 .75rem;border-radius:6px;color:var(--slate);font:500 1rem var(--head);text-decoration:none;background:none;border:0;cursor:pointer}
-.top a:hover,.top button:hover{background:var(--deep);color:var(--ink)}
-.top .brand{padding:0;color:var(--ink);font-weight:700;font-size:1.125rem}
 pre{font:400 .875rem/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
-.note{color:var(--slate);font-size:1rem}
+.note{font-size:1rem}
 html:not(.js) .needs-js{display:none!important}.js .no-js{display:none!important}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:1ms!important;animation-duration:1ms!important}}
 @media (max-width:719px){body{font-size:1.0625rem}.hide-s{display:none!important}}
 @media (min-width:2200px){html{font-size:118.75%}}
-/* Sections below the opening are laid out one by one after load (line.js adds .on), so the first screen is quick. */
-@media screen{.js main>section:not(.hero,.lost,.on){content-visibility:auto;contain-intrinsic-size:auto 60rem}}

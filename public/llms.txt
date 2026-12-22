@@ -2,25 +2,27 @@
 
 > Forward Deployed Engineer, Agentic Initiatives at WonderLend Hubs, based in Jaipur, India. Builds AI agents and internal tools, then stays with the teams using them until they actually help. Every figure about his work has a source.
 
-## At work, oldest first
+## His own product
 
-- Aug to Sep 2025, Changelog validator: checks deployment changelogs inside the tool developers already used. Malformed ones went from 10 to 15 a month to under 1.
-- Nov 2025, Java Lambda automation: deployment automation only understood Python. Now Java services deploy through the same path as everything else.
-- Since Nov 2025, TenantHub: when the company signs a new client, it builds that client's own copy of the product in the cloud, from one screen, then checks its own work. About 30 minutes to build and check a new tenant setup, down from about a week from start to finish.
-- Apr to Nov 2026, Claude seat bot: a Slack bot that let colleagues book a turn with a Claude licence, queued them when every licence was busy, and reassigned the licence when a turn ended. 97% of about 11,000 bookings from April to November 2026 were assigned by the bot.
-- May to Jun 2026, DevOps Bot: an assistant in Slack that takes the first look at an alarm. It can read what it needs and write to Jira within narrow limits. It is not allowed to change the infrastructure. It gets about 1,500 alarms a month for a first look, and 121 colleagues have messaged it since July 2026.
-- Sep 2026, AuditHub: for the security questionnaires clients send. Answers start from a draft built on past approved answers, and a person reviews them.
-- Sep 2026 onward, Tarkash: the company's own place for AI agents. A colleague describes the assistant they need in plain words. Before it is published for others, it passes a security review and a person's approval. 16 agents and 4 apps live as of December 2026. Designed and led by Rishi, built with colleagues and a team of AI coding agents.
+- 2026, Vyaam: one app for your workouts, your food and your gym, on Android, iPhone and the web. https://vyaam.in
 
-## His own projects
+## At work, WonderLend Hubs
 
-- Earlier, Land registry on Ethereum: register parcels, verify ownership and transfer property through smart contracts. https://github.com/rishi1508/land-registry-blockchain
-- 2026, Vyaam: one app for your workouts, your food and your gym, on Android, iPhone and the web. His own product. https://vyaam.in
-- Private, used at home, Centient: a money tracker that fills itself in from payment alerts. Android app.
-- Private, AgentryKit: a tool Rishi built for himself that lets one person run a team of AI coding assistants. Each works on its own copy of the code, nothing joins the main code until the tests pass, and it asks a person before the decisions that matter.
+- Since Sep 2026, Tarkash: colleagues describe the AI assistant they need in plain words, and get a working one. It goes live after a security review and another person's approval. 16 agents and 4 apps live as of December 2026. Designed and led by Rishi, built with colleagues and a team of AI coding agents.
+- Since May 2026, DevOps Bot: when an alarm goes off, it takes the first look and suggests a likely cause in Slack. A person makes any change. It gets about 1,500 alarms a month for a first look, and 121 colleagues have messaged it since July 2026.
+- Since Nov 2025, TenantHub: sets up everything a new client needs, from one screen, then checks its own work. About 30 minutes to build and check a new setup, down from about a week from start to finish.
+- Apr to Nov 2026, Claude seat bot: let colleagues take turns with a shared number of Claude licences. 97% of about 11,000 bookings were assigned by the bot.
+- Sep 2026, AuditHub: drafts answers to the security questionnaires clients send, using answers the company approved before. A person reviews every answer.
+
+## More things he has built
+
+- AgentryKit: lets one person run a team of AI coding agents. Each works on its own copy of the code, nothing joins the main code until the project's checks pass, and a person approves what goes out.
+- Centient: a money tracker that fills itself in from payment alerts. A private Android app.
+- Land registry: a shared record of who owns which plot of land, kept on a blockchain. His final-year project, runners-up in a competition arranged by Secure Meters. https://github.com/rishi1508/land-registry-blockchain
 
 ## Recognition, oldest first
 
+- Runners-up, competition arranged by Secure Meters (land registry, his final-year project).
 - Apr 2026: Winner, internal hackathon, WonderLend Hubs (AI invoice portal).
 - Jul 2026: 3rd place, Google Build with AI: Code for Communities, among 7,000+ teams. Certificate: https://certificate.hack2skill.com/verify/2026CFC-W00041
 - Sep 2026: AI Bodh session, presented to 125+ colleagues.

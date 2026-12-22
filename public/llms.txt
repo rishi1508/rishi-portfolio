@@ -10,7 +10,7 @@
 
 - Since Sep 2026, Tarkash: colleagues describe the AI assistant or small app they need in plain words, and get a working one. An app built this way goes live after a security review and another person's approval. 16 agents and 4 apps live as of December 2026.
 - Since May 2026, DevOps Bot: ask it why something is broken; it takes the first look and suggests a likely cause in Slack, the company's chat. It is not allowed to change the live systems; a person makes the change. 121 colleagues have messaged it since July 2026.
-- Since Nov 2025, TenantHub: sets up everything a new client company needs, from one screen, then checks its own work. About 30 minutes to build and check a new setup, down from about a week from start to finish.
+- Since Nov 2025, TenantHub: sets up the main parts a new client company needs, from one screen, then checks its own work. About 30 minutes to build and check a new setup, down from about a week from start to finish.
 - Apr to Nov 2026, Claude seat bot: let colleagues take turns with a shared number of Claude licences, called seats. 97% of about 11,000 bookings were assigned by the bot.
 - Sep 2026, AuditHub: drafts answers to the security questionnaires clients send, using answers the company approved before. A person decides the uncertain answers and approves the sheet.
 

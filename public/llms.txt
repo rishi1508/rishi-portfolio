@@ -10,7 +10,7 @@
 - Apr to Nov 2026, Claude seat bot: a Slack bot with scheduling, queuing and priority-based assignment. About 11,000 bookings from April to November 2026, 97% assigned by the bot.
 - May to Jun 2026, DevOps Bot: an always-on AI assistant in Slack with read-only infrastructure access, role-based access and an audit trail. About 1,500 alarms a month sent to it for a first look; 8,817 since July 2026. 121 colleagues have messaged it since July 2026. A person makes every fix.
 - Sep 2026, AuditHub: an AI-assisted portal for security questionnaires, behind SSO, with AI drafting, review and a knowledge base. Answers start from a draft built on past approved answers, and a person reviews them.
-- Sep to Oct 2026, shared agent framework: an agent is a configuration file, not code. 28 modules and 325 tests, no third-party dependencies in its core.
+- Sep to Oct 2026, shared agent framework: an agent is a configuration file, not code. A core with no third-party dependencies.
 - Nov 2026 onward, Forward Deployed Engineer in the Founder's Office.
 
 ## Recognition, oldest first

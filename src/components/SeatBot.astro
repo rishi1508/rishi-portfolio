@@ -1,0 +1,26 @@
+---
+/* Claude seat bot: join the queue, turn the clock, and the freed seat is yours without anyone being asked. */
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
+---
+<div class="sb app-ui" data-sb data-at="start">
+<div class="sb-app" data-tight data-edge data-sb-app>
+<header><b>Today’s Schedule, Design</b><span>22 Oct 2026</span></header>
+<div class="sb-do"><i class="tag me" data-loose data-snug data-weight="1.2" data-tag="me">@You</i>
+<div data-sb-open><button type="button" disabled>Schedule Seat</button><button type="button" disabled>Quick Seat (30m)</button><button type="button" class="go needs-js" data-sb-queue>Queue for Seat</button></div>
+<fieldset data-sb-ask hidden><legend class="vh">How long do you need it?</legend><label><input type="radio" name="sbl" value="30"><span>30 minutes</span></label><label><input type="radio" name="sbl" value="60" checked><span>1 hour</span></label><button type="button" class="go" data-sb-join>Join Queue</button></fieldset>
+<div data-sb-wait hidden><button type="button" class="no" data-sb-cancel>Cancel queue (60m Standard)</button></div></div>
+<h4>Standard Seats <span>(2/2)</span></h4>
+<ul class="sb-rows">
+<li data-row="a"><time>11:00 to 12:00</time><span class="hole"><i class="tag t1" data-loose data-snug data-weight="1.2" data-tag="a">@Bilal</i></span><em><b>active</b> Quarterly report</em></li>
+<li data-row="b"><time>11:00 to 13:00</time><span class="hole"><i class="tag t2" data-loose data-snug data-weight="1.2" data-tag="b">@Chitra</i></span><em><b>active</b> Test plan</em></li>
+<li data-row="me" class="off"><time data-sb-time>12:00 to 13:00</time><span class="hole" data-hole="me"></span><em><b>active</b> You</em></li>
+</ul>
+<h4>Queue (FIFO)</h4>
+<div class="sb-q" data-sb-q><b>#1</b><span class="hole" data-hole="q"></span><em data-sb-qt>Nobody is waiting</em></div>
+<div class="sb-msg msg"><img class="av" src={`${base}icons/seat-bot-144.webp`} alt="" width="36" height="36" loading="lazy"><div><p><b>Claude seat bot</b> <small>App</small></p><p role="status" data-sb-say>Both seats are taken. You can wait in the queue.</p></div></div>
+</div>
+<div class="sb-clock"><div class="dial" data-dial><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="face" cx="100" cy="100" r="94" />{ticks.map((a) => <path class="tk" d={a % 90 ? 'M100 14v9' : 'M100 14v16'} transform={`rotate(${a} 100 100)`} />)}<path class="arc" d="M100 100L48.040 130A60 60 0 0 1 100 40Z" /><path class="hr" data-hr d="M100 108V56" /><g class="mn" data-mn><path d="M100 114V24" /><circle cx="100" cy="36" r="13" /></g><circle class="pin" cx="100" cy="100" r="6" /></svg></div>
+<p><b data-sb-now>11:40</b><span data-sb-tell>Join the queue, then turn the clock.</span></p>
+<button type="button" class="btn needs-js" data-sb-turn aria-disabled="true">Turn to 12:00</button></div>
+</div>

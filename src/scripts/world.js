@@ -8,7 +8,7 @@ const bodies=[],tights=[],byEl=new WeakMap();let edges=[],moved=0,quiet=0,ready=
 const T=(x,y,a)=>x||y||a?`translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${a.toFixed(4)}rad)`:'';
 
 /* ---- setting up ---- */
-function tight(e){let t=byEl.get(e);if(!t){t={el:e,x:0,y:0,a:0,vx:0,vy:0,w:0,on:false};byEl.set(e,t);tights.push(t)}return t}
+function tight(e){let t=byEl.get(e);if(!t){t={el:e,x:0,y:0,a:0,vx:0,vy:0,w:0,on:false,quick:!!e.querySelector('button,input')};byEl.set(e,t);tights.push(t)}return t}
 function body(e){let b=byEl.get(e);if(!b){b={el:e,x:0,y:0,a:0,vx:0,vy:0,w:0,ox:0,oy:0,mode:'home',side:-1,li:0,give:GIVE,seat:null,nc:2,nl:2};byEl.set(e,b);bodies.push(b);e.draggable=false;e.style.transform='';e.addEventListener('dragstart',v=>v.preventDefault())}return b}
 /* The middle of an element in the page, without the sway of the window it sits in. */
 const mid=(e,d=[0,0])=>{const r=e.getBoundingClientRect(),up=byEl.get(e.closest('[data-tight]'));return [r.left+r.width/2-L.left-d[0]-(up?up.x:0),r.top+r.height/2-L.top-d[1]-(up?up.y:0)]};
@@ -85,7 +85,8 @@ function touch(A,B,h){const dx=A.x-B.x,dy=A.y-B.y;let nx=0,ny=0,deep=1e9;
 onFrame(dt=>{
  if(!ready)return false;let busy=false;const n=Math.ceil(dt/.008),h=dt/n,y0=-L.top-200,y1=-L.top+innerHeight+200;
  for(const t of tights){if(!t.shown||t.cy<y0-t.el.offsetHeight/2||t.cy>y1+t.el.offsetHeight/2){if(t.lit){t.x=t.y=t.a=t.vx=t.vy=t.w=0;t.lit=false;t.el.style.transform=''}continue}
-  for(let k=0;k<n;k++){const q=1/Math.sqrt(t.m);t.vx+=(-190*q*t.x-11*t.vx+(t.held?t.px*900:0))*h;t.vy+=(-190*q*t.y-11*t.vy+(t.held?t.py*900:0))*h;t.w+=(-210*q*t.a-10*t.w+(t.held?t.pa*900:0))*h;t.x+=t.vx*h;t.y+=t.vy*h;t.a+=t.w*h}
+  /* A frame with buttons in it stands still again within half a second, so a quick thumb never misses. */
+  for(let k=0;k<n;k++){const u=t.quick,q=u?2.2:1/Math.sqrt(t.m),z=u?30:11;t.vx+=(-190*q*t.x-z*t.vx+(t.held?t.px*900:0))*h;t.vy+=(-190*q*t.y-z*t.vy+(t.held?t.py*900:0))*h;t.w+=(-210*q*t.a-(u?z:10)*t.w+(t.held?t.pa*900:0))*h;t.x+=t.vx*h;t.y+=t.vy*h;t.a+=t.w*h}
   t.y=clamp(t.y,-22,22);t.x=clamp(t.x,-22,22);
   const go=t.held||Math.abs(t.x)+Math.abs(t.y)+Math.abs(t.a)*300>.06||Math.abs(t.vx)+Math.abs(t.vy)>2;if(go){busy=true;t.lit=true;t.el.style.transform=T(t.x,t.y,t.a)}else if(t.lit){t.x=t.y=t.a=t.vx=t.vy=t.w=0;t.lit=false;t.el.style.transform=''}}
  top=1e9;low=-1e9;for(const b of heap)if(b.mode==='free'&&!lost(b)){top=Math.min(top,b.y);low=Math.max(low,b.y)}
@@ -144,7 +145,7 @@ const world=window.World={info,refresh,splashAt,
  /* Let a thing go, with a push. firm: the skin will hold it. through: it goes through at the first touch. */
  free(el,vx=0,vy=0,o={}){refresh();const b=byEl.get(el);if(!b||!b.shown)return;const i=near(b.x,b.y);b.side=(b.x-L.X[i])*L.NX[i]+(b.y-L.Y[i])*L.NY[i]>0?1:-1;b.mode='free';b.land=false;b.vx+=vx;b.vy+=vy;b.w+=o.w||0;quiet=0;wake()},
  set(el,o){const b=byEl.get(el)||body(el);Object.assign(b,o);quiet=0;wake()},
- kick(el,vy,w=0){const t=byEl.get(el);if(t){t.vy+=vy;t.w+=w;wake()}},
+ kick(el,vy,w=0){const t=byEl.get(el);if(t){const u=t.quick?1.7:1;t.vy+=vy*u;t.w+=w*u;wake()}},
  reset(el,slot){const b=byEl.get(el);if(b){b.seat=slot||null;b.mode='home';b.land=false;b.x=b.hx;b.y=b.hy;b.a=b.vx=b.vy=b.w=0;b.li=0;b.touch=0;quiet=0;wake()}},
  where(el){const b=byEl.get(el);return b&&{x:b.x+L.left,y:b.y+L.top,a:b.a,mode:b.mode,vy:b.vy,touch:b.touch}}};
 

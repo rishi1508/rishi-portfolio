@@ -4,11 +4,11 @@ import Course from '../components/Course.astro';
 import Builder from '../components/Builder.astro';
 import SlackBot from '../components/SlackBot.astro';
 import Train from '../components/Train.astro';
+import AgentryKit from '../components/AgentryKit.astro';
 import AuditHub from '../components/AuditHub.astro';
 import SeatBot from '../components/SeatBot.astro';
 import TenantHub from '../components/TenantHub.astro';
 import { polygon } from '../lib/course';
-import agentry from '../pictures/agentrykit.svg?raw';
 import centient from '../pictures/centient.svg?raw';
 import land from '../pictures/land-registry.svg?raw';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/'), icon = `${base}icons/`;
@@ -74,7 +74,7 @@ const work = [
 
 <section class="pl" id="more" data-tone="more" aria-labelledby="projects"><Course d=".62 .42 0 1 h" n=".07 .93 0 1 h" />
 <div class="g" style="--c:42%" id="experience"><div class="L"><h2 data-tight class="part" id="projects">More projects</h2><p class="intro">Ideas I wanted to see working.</p><h3 class="big" id="agentrykit" data-tight><img data-loose src={`${icon}agentrykit.svg`} alt="" width="84" height="84" loading="lazy">AgentryKit</h3><p class="say">Lets one person run a team of AI coding agents.</p><p>Each agent works on its own copy of the code. Nothing joins the main code until the project’s checks pass, and you approve what goes out.</p></div>
-<figure class="R" data-tight="grab" data-edge><Fragment set:html={agentry} /><figcaption>Illustration, invented data</figcaption></figure></div></section>
+<figure class="R"><AgentryKit /><figcaption>Illustration, invented tasks, sped up</figcaption></figure></div></section>
 <section class="pl pair" data-tone="more" aria-label="More projects, continued"><Course d=".42 .5 0 1" n=".93 .93 0 1" />
 <div class="g" style="--c:50%"><div class="L"><h3 class="big" id="centient" data-tight><img data-loose src={`${icon}centient.svg`} alt="" width="84" height="84" loading="lazy">Centient</h3><p class="say">A money tracker that fills itself in.</p><p>It turns payment alerts into a record of spending, asks one question when it is unsure, and can show the entries behind a total. A private Android app.</p><figure data-tight="grab" data-edge><Fragment set:html={centient} /><figcaption>Example data</figcaption></figure></div>
 <div class="R"><h3 class="big" id="land-registry" data-tight><img data-loose src={`${icon}land-registry.svg`} alt="" width="84" height="84" loading="lazy">Land registry</h3><p class="say">A shared record of who owns which plot of land, kept on a blockchain.</p><p>My final-year project, runners-up in a competition arranged by Secure Meters. <a href="https://github.com/rishi1508/land-registry-blockchain" rel="noopener">Source on GitHub</a></p><figure data-tight="grab" data-edge><Fragment set:html={land} /><figcaption>Illustration, invented data</figcaption></figure></div></div></section>

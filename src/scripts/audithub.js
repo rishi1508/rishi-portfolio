@@ -20,4 +20,4 @@ function again(){run++;state('start');R.classList.remove('go');pill.textContent=
 go.onclick=()=>{if(go.getAttribute('aria-disabled')==='true')return;({start:draft,ask:()=>decide(true),ready:approve,done:again})[at]?.()};no.onclick=()=>decide(false);
 $('[data-ah-panel]').onsubmit=e=>{e.preventDefault();decide(true)};inp.oninput=()=>{pc[q].textContent=inp.value||' '};
 for(const e of pc)e.addEventListener('drop',()=>back(e));
-const pile=()=>pc.forEach((e,i)=>put(e,stk[i],true));own(pc);pile();R.classList.add('live');
+const pile=()=>pc.forEach((e,i)=>put(e,stk[i],true));own(pc);pile();pill.textContent='New audit';$('[data-ah-n]').textContent='4 questions';R.classList.add('live');

@@ -23,7 +23,7 @@ const defs = P.map((p) => `<clipPath id="th-c-${p.id}"><path d="${p.whole ?? p.d
 const mini = P.map((p, i) => `<g transform="translate(${20 + (i % 3) * 54} ${12 + Math.floor(i / 3) * 44}) scale(.36)">${p.pd ? `<use href="#th-p-${p.id}"/>` : ''}<use href="#th-${p.id}"/></g>`).join('');
 const gone = (p: any) => `<path class="gone" d="${p.pd}"/>`;
 ---
-<div class="th app-ui" data-th data-tight data-edge>
+<div class="th app-ui" data-far data-th data-tight data-edge>
 <svg class="defs" width="0" height="0" aria-hidden="true"><defs set:html={defs} /></svg>
 <div class="th-tray"><p><b data-th-title>Acme’s setup</b><span class="needs-js" data-th-count>9 empty places</span><span class="no-js">9 parts</span></p>
 <ul>{P.map((p) => <li data-p={p.id}><div class="th-hole"><svg viewBox="0 0 100 100" aria-hidden="true" set:html={hole(p) + (p.pd ? gone(p) : '')} />

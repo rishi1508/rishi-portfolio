@@ -12,18 +12,20 @@ function tight(e){let t=byEl.get(e);if(!t){t={el:e,x:0,y:0,a:0,vx:0,vy:0,w:0,on:
 function body(e){let b=byEl.get(e);if(!b){b={el:e,x:0,y:0,a:0,vx:0,vy:0,w:0,ox:0,oy:0,mode:'home',side:-1,li:0,give:GIVE,seat:null,nc:2,nl:2};byEl.set(e,b);bodies.push(b);e.draggable=false;e.style.transform='';e.addEventListener('dragstart',v=>v.preventDefault())}return b}
 /* The middle of an element in the page, without the sway of the window it sits in. */
 const mid=(e,d=[0,0])=>{const r=e.getBoundingClientRect(),up=byEl.get(e.closest('[data-tight]'));return [r.left+r.width/2-L.left-d[0]-(up?up.x:0),r.top+r.height/2-L.top-d[1]-(up?up.y:0)]};
+/* A demo that is still far down the page has no layout yet. */
+const far=e=>e.closest('[data-far]');
 /* Where everything belongs, read from the layout. Called again whenever the layout changes. */
 function refresh(){
  if(still.matches)return;range();
  for(const e of document.querySelectorAll('[data-tight]'))tight(e);for(const e of document.querySelectorAll('[data-loose]'))body(e);
- for(const t of tights){const r=t.el.getBoundingClientRect();t.shown=r.width>0;t.w0=r.width;t.cy=r.top+r.height/2-L.top-t.y;t.m=clamp(r.width*r.height/60000,.6,5)}
- for(const b of bodies){const e=b.el,w=e.offsetWidth,h=e.offsetHeight;b.shown=w>0&&!e.disabled;if(!b.shown)continue;
+ for(const t of tights){if(far(t.el)){t.shown=false;continue}const r=t.el.getBoundingClientRect();t.shown=r.width>0;t.w0=r.width;t.cy=r.top+r.height/2-L.top-t.y;t.m=clamp(r.width*r.height/60000,.6,5)}
+ for(const b of bodies){const e=b.el;if(far(e)){b.shown=false;continue}const w=e.offsetWidth,h=e.offsetHeight;b.shown=w>0&&!e.disabled;if(!b.shown)continue;
   /* at: its place in the layout, where the drawing starts. home: the slot it is seated in, or that same place. */
   const at=mid(e,b.drawn),h0=b.seat?mid(b.seat):at,rest=b.hx===undefined||b.mode==='home'&&b.seat===b.was&&Math.abs(b.x-b.hx)+Math.abs(b.y-b.hy)<.5;
   b.lx=at[0];b.ly=at[1];b.hx=h0[0];b.hy=h0[1];b.was=b.seat;if(rest){b.x=b.hx;b.y=b.hy}
   if(w!==b.wd||h!==b.ht){b.wd=w;b.ht=h;b.m=w*h*DENS*(+e.dataset.weight||1);b.im=1/b.m;b.ii=12/(b.m*(w*w+h*h));const c=Math.min(w,h)*.08,X=w/2-c,Y=h/2-c,nx=Math.max(1,Math.round(w/38)),ny=Math.max(1,Math.round(h/38));b.pts=[];
    for(let i=0;i<=nx;i++)for(const s of [-1,1])b.pts.push([-X+2*X*i/nx,s*h/2]);for(let i=0;i<=ny;i++)for(const s of [-1,1])b.pts.push([s*w/2,-Y+2*Y*i/ny])}}
- edges=[];for(const e of document.querySelectorAll('[data-edge]')){const r=e.getBoundingClientRect();if(r.width){const t=byEl.get(e.closest('[data-tight]'));edges.push({x0:r.left-L.left+6,x1:r.right-L.left-6,y:r.top-L.top-(t?t.y:0),t})}}
+ edges=[];for(const e of document.querySelectorAll('[data-edge]')){if(far(e))continue;const r=e.getBoundingClientRect();if(r.width){const t=byEl.get(e.closest('[data-tight]'));edges.push({x0:r.left-L.left+6,x1:r.right-L.left-6,y:r.top-L.top-(t?t.y:0),t})}}
  edges.push({x0:-1e4,x1:1e4,y:L.H})}
 
 /* ---- the laws ---- */

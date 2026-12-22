@@ -7,7 +7,7 @@ const words = [
 ];
 const steps = ['Idea', 'Plan', 'Build & try', 'Review', 'Live'];
 ---
-<div class="tk app-ui" data-builder data-tight data-edge>
+<div class="tk app-ui" data-far data-builder data-tight data-edge>
 <ol class="tk-steps" aria-label="Stages">{steps.map((s, i) => <li aria-current={i ? undefined : 'step'}><i aria-hidden="true"></i><span>{s}</span></li>)}</ol>
 <div class="tk-idea" data-idea>
 <p class="tk-say">I need a small app where <span class="slot" data-slot="who">who</span> can <span class="slot" data-slot="what">do what</span>, in <span class="slot" data-slot="lang">which language</span>.</p>

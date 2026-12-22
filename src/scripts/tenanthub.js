@@ -4,8 +4,8 @@ const box=$('[data-th]'),side=$('[data-th-side]'),go=$('[data-th-go]'),name=$('[
 const li=k=>box.querySelector(`[data-p=${k}]`),part=k=>li(k).querySelector('.th-part'),bit=k=>li(k).querySelector('.th-bit');
 const FIRST=['key','file','mail'],THEN=['db','msg','time','pin','lock','log'],ALL=['key','db','file','mail','msg','time','pin','lock','log'];
 /* Only what the real check reports and the real repair fixes. */
-const MISS=[{k:'mail',part:'Emails',it:'welcome email',what:'Welcome email',piece:'letter',ok:['Receipt','Reminder']},{k:'file',part:'Files',it:'folder of starter files',what:'Starter files',piece:'folder',ok:['Logos','Forms']},{k:'lock',part:'Access',it:'auditor role',what:'Auditor',piece:'top of the lock',ok:['Support','Finance']},{k:'pin',part:'Web address',it:'address for the help site',what:'Help site',piece:'address',ok:['Main site','Staff site']}];
-let round=0,M=MISS[0],run=0,at='start',who='Acme';
+const MISS=[{k:'mail',part:'Emails',it:'welcome email',what:'Welcome email',piece:'letter',ok:['Receipt','Reminder']},{k:'file',part:'Files',it:'folder of starter files',what:'Starter files',piece:'folder',ok:['Logos','Forms']},{k:'lock',part:'Access',it:'role for sending emails',what:'Send emails',piece:'top of the lock',ok:['Read files','Run jobs']},{k:'pin',part:'Web address',it:'address for the main site',what:'Main site',piece:'address',ok:['Staff site','Help site']}];
+let hand=false,round=0,M=MISS[0],run=0,at='start',who='Acme';
 const later=(ms,f)=>{const r=run;setTimeout(()=>r===run&&f(),still.matches?Math.min(ms,60):ms)};
 const tell=(b,s)=>{big.textContent=b;say.textContent=s};
 const state=s=>{at=side.dataset.at=s};
@@ -33,14 +33,14 @@ function repair(){const e=bit(M.k),w=W();state('loose');show();if(!w)return done
  go.textContent='Put it in';tell('Here is the missing piece.',`Drop it into ${M.part}, or let the repair do it.`);later(2300,()=>at==='loose'&&!e.dataset.taken&&putIn())}
 function putIn(){if(at!=='loose')return;state('in');const e=bit(M.k),w=W();busy(true);if(w){w.seat(e,null);w.set(e,{vy:-520})}later(620,done)}
 function done(){const l=li(M.k),e=bit(M.k);state('again');e.classList.add('on');e.classList.remove('free');delete e.dataset.taken;l.classList.remove('miss');l.classList.add('look');busy(true);go.textContent='Checking';cmp.hidden=true;tell('',`Checking ${M.part} again.`);thud(110,.01);
- later(650,()=>{state('done');l.classList.remove('look');l.classList.add('ok');count.textContent='All 9 match';count.className='yes';tell('All 9 match.',`The repair added the ${M.it}, then checked that part again.`);go.textContent='Start again';busy(false);box.classList.add('all')})}
-function reset(){run++;round++;M=MISS[round%MISS.length];state('start');box.classList.remove('all');for(const l of box.querySelectorAll('[data-p]'))l.className='';for(const e of box.querySelectorAll('.th-bit,.th-part')){e.classList.remove('on','free');W()?.reset(e)}count.textContent='9 empty places';count.className='';cmp.hidden=true;tell('','A new client, and a different piece goes missing this time.');go.textContent='Build';busy(false)}
+ later(650,()=>{state('done');l.classList.remove('look');l.classList.add('ok');count.textContent='All 9 match';count.className='yes';tell('All 9 match.',hand?`You put the ${M.it} in, then that part was checked again.`:`The repair added the ${M.it}, then checked that part again.`);go.textContent='Start again';busy(false);box.classList.add('all')})}
+function reset(){run++;hand=false;round++;M=MISS[round%MISS.length];state('start');box.classList.remove('all');for(const l of box.querySelectorAll('[data-p]'))l.className='';for(const e of box.querySelectorAll('.th-bit,.th-part')){e.classList.remove('on','free');W()?.reset(e)}count.textContent='9 empty places';count.className='';cmp.hidden=true;tell('','A new client, and a different piece goes missing this time.');go.textContent='Build';busy(false)}
 go.onclick=()=>{if(go.getAttribute('aria-disabled')==='true')return;({start:build,miss:repair,loose:putIn,done:reset})[at]?.()};
 name.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&at==='start'){go.focus({preventScroll:true});build()}};
 name.oninput=()=>title.textContent=`${name.value.trim()||'Acme'}’s setup`;
 for(const {k} of MISS){const e=bit(k);e.addEventListener('lift',()=>{e.dataset.taken=1;li(k).classList.add('want');tell('Here is the missing piece.',`Drop it into ${M.part}.`)});
  e.addEventListener('drop',ev=>{li(k).classList.remove('want');if(at!=='loose')return;const r=li(k).querySelector('.th-hole').getBoundingClientRect(),d=ev.detail,m=r.width*.35;
-  if(d.x>r.left-m&&d.x<r.right+m&&d.y>r.top-m&&d.y<r.bottom+m){state('in');setTimeout(()=>W()?.seat(e,null));later(330,done)}else tell('Here is the missing piece.',`Drop it into ${M.part}, or press Put it in.`)})}
+  if(d.x>r.left-m&&d.x<r.right+m&&d.y>r.top-m&&d.y<r.bottom+m){hand=true;state('in');setTimeout(()=>W()?.seat(e,null));later(330,done)}else tell('Here is the missing piece.',`Drop it into ${M.part}, or press Put it in.`)})}
 /* The size of the letters changed, or motion was switched off mid-way: nothing is left hanging. */
 still.addEventListener('change',()=>{if(at==='loose')done()});
 box.classList.add('ready');

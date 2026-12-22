@@ -36,13 +36,13 @@ const work: Entry[] = [
     changed: 'Java services deploy through the same path as everything else.',
   },
   {
-    period: 'Jan to Apr 2026',
+    period: 'Nov 2025 to May 2026',
     id: 'tenanthub',
     name: 'TenantHub',
-    started: 'Setting up a new tenant took about a week of one person’s time.',
-    built: 'One-click tenant setup, a validator and a decommissioner, provisioning across 17 AWS service modules. Live in staging from January and in production from April 2026.',
-    changed: 'About 1 week down to 15 to 20 minutes.',
-    headline: { value: '15 to 20 min', label: 'to set up a new tenant, down from about a week' },
+    started: 'Setting up a new tenant took about a week from start to finish.',
+    built: 'One-click tenant setup, a validator and a decommissioner, provisioning across 17 AWS service modules. Live in staging from January 2026. Support for production finished in April 2026, and the first production setup was in May 2026.',
+    changed: 'About 30 minutes to build and check a new tenant setup, down from about a week from start to finish.',
+    headline: { value: 'About 30 minutes', label: 'to build and check a new tenant setup, down from about a week from start to finish' },
     aside: 'Along the way I found the validator was silently swallowing AWS auth failures and reporting “0 issues” on broken tenants, so I added extraction-error tracking across all 12 extractors and comparators.',
   },
   {

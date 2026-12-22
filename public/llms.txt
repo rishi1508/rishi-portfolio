@@ -6,7 +6,7 @@
 
 - Aug to Sep 2025, Changelog validator: type and query validation with error previews in the deployment changelog tool. Malformed changelogs went from 10 to 15 a month to under 1.
 - Nov 2025, Java Lambda automation: extended deployment automation to Java Lambdas, with a Maven CI pipeline and importing existing functions into Terraform state.
-- Jan to Apr 2026, TenantHub: one-click tenant setup, validator and decommissioner across 17 AWS service modules. Setup went from about 1 week to 15 to 20 minutes.
+- Nov 2025 to May 2026, TenantHub: one-click tenant setup, validator and decommissioner across 17 AWS service modules. About 30 minutes to build and check a new tenant setup, down from about a week from start to finish. Support for production finished in April 2026, and the first production setup was in May 2026.
 - Apr to Nov 2026, Claude seat bot: a Slack bot with scheduling, queuing and priority-based assignment. About 11,000 bookings from April to November 2026, 97% assigned by the bot.
 - May to Jun 2026, DevOps Bot: an always-on AI assistant in Slack with read-only infrastructure access, role-based access and an audit trail. About 1,500 alarms a month sent to it for a first look; 8,817 since July 2026. 121 colleagues have messaged it since July 2026. A person makes every fix.
 - Sep 2026, AuditHub: an AI-assisted portal for security questionnaires, behind SSO, with AI drafting, review and a knowledge base. Answers start from a draft built on past approved answers, and a person reviews them.

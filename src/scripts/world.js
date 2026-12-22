@@ -145,7 +145,7 @@ const world=window.World={info,refresh,splashAt,
  free(el,vx=0,vy=0,o={}){refresh();const b=byEl.get(el);if(!b||!b.shown)return;const i=near(b.x,b.y);b.side=(b.x-L.X[i])*L.NX[i]+(b.y-L.Y[i])*L.NY[i]>0?1:-1;b.mode='free';b.land=false;b.vx+=vx;b.vy+=vy;b.w+=o.w||0;quiet=0;wake()},
  set(el,o){const b=byEl.get(el)||body(el);Object.assign(b,o);quiet=0;wake()},
  kick(el,vy,w=0){const t=byEl.get(el);if(t){t.vy+=vy;t.w+=w;wake()}},
- reset(el){const b=byEl.get(el);if(b){b.seat=null;b.mode='home';b.land=false;b.x=b.hx;b.y=b.hy;b.a=b.vx=b.vy=b.w=0;b.li=0;b.touch=0;quiet=0;wake()}},
+ reset(el,slot){const b=byEl.get(el);if(b){b.seat=slot||null;b.mode='home';b.land=false;b.x=b.hx;b.y=b.hy;b.a=b.vx=b.vy=b.w=0;b.li=0;b.touch=0;quiet=0;wake()}},
  where(el){const b=byEl.get(el);return b&&{x:b.x+L.left,y:b.y+L.top,a:b.a,mode:b.mode,vy:b.vy,touch:b.touch}}};
 
 /* ---- begin ---- */

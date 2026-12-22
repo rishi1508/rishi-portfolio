@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Course from '../components/Course.astro';
 import Builder from '../components/Builder.astro';
 import SlackBot from '../components/SlackBot.astro';
+import Train from '../components/Train.astro';
 import TenantHub from '../components/TenantHub.astro';
 import { polygon } from '../lib/course';
 import seat from '../pictures/seat-bot.svg?raw';
@@ -51,7 +52,9 @@ const work = [
 <div class="g demo" style="--c:50%" data-demo><div class="L"><h3>You are Sneha, at the gym door.</h3><div class="door"><svg class="ring" viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="f" cx="60" cy="60" r="50"/><circle class="gr" cx="60" cy="60" r="50" stroke-width="8" pathLength="1" transform="rotate(-90 60 60)"/><text class="n" x="60" y="77" text-anchor="middle">S</text><path class="k" d="M38 62l15 15 30-32" stroke-width="8" pathLength="1"/></svg><div><p role="status"><strong data-in>Lanternfox Gym</strong><span>11:02 am</span></p><button class="btn needs-js" data-check>Check in</button></div></div><p class="note">Demo, invented data</p></div>
 <div class="R desk"><h3>The front desk sees it.</h3><p class="count">Checked in today <b data-count>7</b></p><ul><li class="me-row"><i data-wait>The next member appears here</i><div><b>Sneha</b><span>11:02 am</span></div></li><li><div><b>Rohan</b><span>11:00 am</span></div></li><li><div><b>Ishaan</b><span>10:56 am</span></div></li><li><div><b>Meera</b><span>10:51 am</span></div></li></ul></div></div>
 </section>
-<section class="pl vy shots" data-tone="vyaam" aria-label="Vyaam screens"><Course d=".5 .64 0 1 h" n=".93 .93 0 1" />
+<section class="pl vy train" id="vyaam-train" data-tone="vyaam" aria-label="A workout in Vyaam"><Course d=".5 .64 0 1 h" n=".93 .93 0 1" />
+<div class="g" style="--c:64%"><div class="R"><h3>Then she trains.</h3><p class="say needs-js">Tick a set and the rest timer starts. Change the weight and the plates on the bar follow.</p></div><figure class="L"><Train /><p class="note">Demo, invented data. The rest is sped up.</p></figure></div></section>
+<section class="pl vy shots" data-tone="vyaam" aria-label="Vyaam screens"><Course d=".64 .64 0 1" n=".93 .93 0 1" />
 <div class="g" style="--c:64%"><div class="L two"><figure><figcaption>Members log their training</figcaption><img src={`${icon}vyaam-train-360.webp`} srcset={`${icon}vyaam-train-360.webp 360w,${icon}vyaam-train-720.webp 720w`} sizes="(max-width:719px) 44vw,20vw" width="360" height="540" loading="lazy" alt="Vyaam workout screen: a squat set of 67.5 kg by 10 being logged, with a rest timer running."></figure><figure><figcaption>and keep up with their gym.</figcaption><img src={`${icon}vyaam-mygym-360.webp`} srcset={`${icon}vyaam-mygym-360.webp 360w,${icon}vyaam-mygym-720.webp 720w`} sizes="(max-width:719px) 44vw,20vw" width="360" height="540" loading="lazy" alt="Vyaam gym screen for a member: holiday hours, membership, and today’s classes."></figure></div>
 <div class="R"><figure><figcaption>Staff see who has come in. <small>Real app screens, example people</small></figcaption><img src={`${icon}vyaam-desk-360.webp`} srcset={`${icon}vyaam-desk-360.webp 360w,${icon}vyaam-desk-720.webp 720w`} sizes="(max-width:719px) 80vw,20vw" width="360" height="540" loading="lazy" alt="Vyaam front desk screen: a list of members who came in today, with times."></figure></div></div>
 </section>

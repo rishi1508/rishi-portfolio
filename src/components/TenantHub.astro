@@ -25,7 +25,7 @@ const gone = (p: any) => `<path class="gone" d="${p.pd}"/>`;
 ---
 <div class="th app-ui" data-th data-tight data-edge>
 <svg class="defs" width="0" height="0" aria-hidden="true"><defs set:html={defs} /></svg>
-<div class="th-tray"><p><b data-th-title>Acme’s setup</b><span data-th-count>9 empty places</span></p>
+<div class="th-tray"><p><b data-th-title>Acme’s setup</b><span class="needs-js" data-th-count>9 empty places</span><span class="no-js">9 parts</span></p>
 <ul>{P.map((p) => <li data-p={p.id}><div class="th-hole"><svg viewBox="0 0 100 100" aria-hidden="true" set:html={hole(p) + (p.pd ? gone(p) : '')} />
 {p.pd && <i class="th-bit" data-loose data-snug data-weight="2" style={`left:${p.box[0]}%;top:${p.box[1]}%;width:${p.box[2]}%;height:${p.box[3]}%`}><svg viewBox={p.box.join(' ')} aria-hidden="true"><use href={`#th-p-${p.id}`} /></svg></i>}
 <i class="th-part" data-loose data-snug><svg viewBox="0 0 100 100" aria-hidden="true"><use href={`#th-${p.id}`} /></svg></i></div><span>{p.name}</span></li>)}</ul></div>
@@ -37,4 +37,5 @@ const gone = (p: any) => `<path class="gone" d="${p.pd}"/>`;
 <ul data-th-rows></ul></div>
 <p class="no-js">The demo needs JavaScript. It builds the nine parts, finds one missing piece and repairs it.</p>
 <button type="button" class="needs-js" data-th-go data-edge>Build</button></div>
+<i class="th-floor" data-edge></i>
 </div>

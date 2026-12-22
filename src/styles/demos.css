@@ -37,3 +37,4 @@ display:grid;grid-template-rows:auto 1fr auto auto;min-height:36.5rem;padding:1.
 .eyes{display:inline-block;width:1.35em;height:.9em;vertical-align:-.08em;fill:#fff;stroke:#3b3b3f;stroke-width:1.2}.eyes circle{fill:#1d1c1d;stroke:none}
 .fixcard.placed{z-index:5}.sys-parts .filled>*{opacity:0}
 html:not(.js) .app-ui button{pointer-events:none;box-shadow:none}
+@media (min-width:1100px){.fix-seat{order:-1}}

@@ -34,17 +34,19 @@ function found(g,m){m.remove();msg('DevOps Bot','',`<p><mark>@you</mark> <b>${es
  prompt.textContent=g===C.key?`Your guess was the one that mattered: ${C.parts[g][0].toLowerCase()}.`:`You guessed ${C.parts[g][0].toLowerCase()}. It was ${C.parts[C.key][0].toLowerCase()} that mattered.`;
  choices.replaceChildren(button('Ask something else',reset));state='fix';fix.textContent=C.fix;fix.disabled=false;if(document.activeElement===prompt)later(80,()=>fix.focus({preventScroll:true}));who.disabled=false;who.querySelector('[value=bot]').checked=true;$('[data-empty]').hidden=true;tell.textContent='Drag the fix onto the line, or press it.';
  if(W()){W().reset(fix);W().refresh();W().set(fix,{firm:true,give:80});const p=W().where(fix);W().set(fix,{y:p.y-190-document.querySelector('main').getBoundingClientRect().top,a:.25,vy:0,land:true})}}
+/* What the throw does must be seen: the page follows down, and any touch or scroll of the visitor's takes over. */
+const follow=e=>{const y=e.getBoundingClientRect().bottom+20-innerHeight;if(y>4)scrollBy({top:y,behavior:still.matches?'auto':'smooth'})};
 const asBot=()=>who.querySelector('[value=bot]').checked;
 /* Pressing the card tosses it at the line. */
 const arm=()=>W()?.set(fix,{firm:asBot(),give:asBot()?80:-4});
 fix.addEventListener('lift',arm);
-fix.onclick=()=>{if(state!=='fix')return;arm();if(W())return W().free(fix,hop++%2?-30:30,!asBot()&&W().where(fix).mode==='free'?420:-430,{w:hop%2?.8:-.8});asBot()?held():made()};
-const held=()=>{if(state!=='fix'||!asBot())return;tell.textContent='The line held. The bot is allowed to look, not to change. Try it as a person.';who.classList.add('next')};
+fix.onclick=()=>{if(state!=='fix')return;arm();if(W())return W().free(fix,hop++%2?-30:30,W().where(fix).mode!=='free'?-240:asBot()?-430:420,{w:hop%2?.8:-.8});asBot()?held():made()};
+const held=()=>{if(state!=='fix'||!asBot())return;tell.textContent='The line held. The bot is allowed to look, not to change. Try it as a person.';who.classList.add('next');follow(tell)};
 fix.addEventListener('rest',held);
 /* Through the line, the fix goes to the part that was wrong and stays there. */
 const place=()=>{const li=$('.key');if(state!=='done'||!li||!W())return;li.classList.add('filled');fix.classList.add('placed');W().seat(fix,li)};
 fix.addEventListener('drop',()=>{if(state==='done')later(0,place)});
-const made=()=>{if(state!=='fix')return;state='done';later(90,place);who.classList.remove('next');who.disabled=true;later(still.matches||!W()?0:420,()=>{calm();W()?.kick(sys,150,.01);tell.textContent=`You made the change. ${C.done}`;prompt.textContent=`${C.done} You made the change, not the bot.`})};
+const made=()=>{if(state!=='fix')return;state='done';follow($('.key')||tell);later(90,place);who.classList.remove('next');who.disabled=true;later(still.matches||!W()?0:420,()=>{calm();W()?.kick(sys,150,.01);tell.textContent=`You made the change. ${C.done}`;prompt.textContent=`${C.done} You made the change, not the bot.`})};
 fix.addEventListener('through',made);
 function reset(){run++;state='ask';hop=0;cancelAnimationFrame(raf);C=CASE.pay;log.replaceChildren(...first);choices.replaceChildren(...asks);prompt.textContent='Ask DevOps Bot';fix.classList.remove('placed');W()?.reset(fix);fix.disabled=true;fix.textContent=C.fix;who.disabled=true;who.classList.remove('next');$('[data-empty]').hidden=false;tell.textContent='The live system. The line keeps the bot out of it.';system();asks[0].focus({preventScroll:true})}
 for(const b of asks)b.onclick=()=>ask(b.dataset.q);

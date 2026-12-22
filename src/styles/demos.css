@@ -34,4 +34,6 @@ display:grid;grid-template-rows:auto 1fr auto auto;min-height:36.5rem;padding:1.
 @media (max-width:1099px){.sl{grid-template-columns:1fr}.sl-side{display:none}.tk-steps span{display:none}.tk-steps [aria-current] span{display:inline}.tk-work{grid-template-columns:1fr}.sys{grid-template-columns:1fr}}
 @media (max-width:719px){.tk{padding:.9rem .85rem;min-height:47rem}.tk-work dl{display:flex;flex-wrap:wrap;gap:.4rem;margin:0}.tk-work dt{position:absolute;opacity:0}.tk-say{font-size:1.1875rem}.slot{min-width:6.5rem}.tk-words .word{padding:0 .75rem;font-size:.9375rem!important}.sl-log{height:25rem;padding:.9rem .8rem}.sl-send{margin:0 .8rem .8rem;min-height:11.5rem}.sys svg{height:8rem}.fix-seat{width:13.5rem}.fixcard{font-size:1rem}.who{flex-wrap:wrap;gap:.4rem 0}.who legend{flex:1 0 100%}}
 @media print{.app-ui{box-shadow:none;border:1px solid}}
-.eyes{width:1.35em;height:.9em;vertical-align:-.08em;fill:#fff;stroke:#3b3b3f;stroke-width:1.2}.eyes circle{fill:#1d1c1d;stroke:none}
+.eyes{display:inline-block;width:1.35em;height:.9em;vertical-align:-.08em;fill:#fff;stroke:#3b3b3f;stroke-width:1.2}.eyes circle{fill:#1d1c1d;stroke:none}
+.fixcard.placed{z-index:5}.sys-parts .filled>*{opacity:0}
+html:not(.js) .app-ui button{pointer-events:none;box-shadow:none}

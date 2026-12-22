@@ -32,7 +32,7 @@ const push=(b,rx,ry,jx,jy)=>{b.vx+=jx*b.im;b.vy+=jy*b.im;b.w+=(rx*jy-ry*jx)*b.ii
 let heap=[],top=0,low=0;
 const within=(a,z)=>a>-L.top-130&&z<-L.top+innerHeight+130,live=b=>b.shown&&b.mode!=='home'&&(b.mode==='held'||(b.stay&&!lost(b)?within(top,low):within(b.y,b.y)));
 /* An opening name that has left the bend. */
-const lost=b=>b.y>b.hy+innerHeight*.45||!b.tame&&(b.side!==b.s0||b.x<L.W*(innerWidth<720?.05:.13));
+const lost=b=>Math.abs(b.y-b.hy)>innerHeight*.45||!b.tame&&(b.side!==b.s0||b.x<L.W*(innerWidth<720?.05:.13));
 const away=y=>y+L.top<-60||y+L.top>innerHeight+60;
 let act=[];
 onStep(h=>{
@@ -46,13 +46,17 @@ onStep(h=>{
   if(b.mode==='free'){b.age=b.near||b.touch?(b.age||0)+h:0;b.near=0;const k=Math.max(.1,1-clamp((b.age-1.5)*160,0,400)*h);b.vx*=k;b.vy*=k;b.w*=k}
   /* A name nobody has touched yet stays in the bend, whatever the pile does. Its weight sits low, so it rights itself and can be read. */
   if(b.tame&&b.mode==='free'){b.w-=(Math.atan2(s,c)*90+b.w*3)*h;const o=L.W*(innerWidth<720?.05:.13)-b.x+b.wd/2;if(o>0){b.vx+=(o*160-b.vx*12)*h}}
+  /* One that was picked up rights itself more gently. */
+  else if(b.stay&&b.mode==='free')b.w-=(Math.atan2(s,c)*45+b.w)*h;
   /* the line */
   b.li=near(b.x,b.y);const i0=b.li,dc=(b.x-X[i0])*NX[i0]+(b.y-Y[i0])*NY[i0],rad=(Math.abs(b.wd*(c*NX[i0]+s*NY[i0]))+Math.abs(b.ht*(-s*NX[i0]+c*NY[i0])))/2;
   const past=rad-b.side*dc; // how far its near face is beyond the resting skin
   if(b.tame&&past>rad*1.4){const q=(past-rad*1.4)*b.side,v=b.side*(b.vx*NX[i0]+b.vy*NY[i0]);b.x+=NX[i0]*q;b.y+=NY[i0]*q;if(v<0){b.vx-=b.side*NX[i0]*v;b.vy-=b.side*NY[i0]*v}} // squeezed, but never through
-  if(past>-60){let n=0;const K=Math.min(9e4,b.m*LINE/b.nl),C=Math.min(120,b.m*38/b.nl); // more would shake the light points of the line
+  if(past<=-60||b.skip>0)b.touch=0;
+  if(b.skip>0)b.skip-=h; // just gone through: the line closes behind it
+  else if(past>-60){let n=0;const K=Math.min(9e4,b.m*LINE/b.nl),C=Math.min(120,b.m*38/b.nl); // more would shake the light points of the line
   
-   if(!b.firm&&!b.tame&&past>b.give&&past<b.give+rad*2){const dir=-b.side,v=Math.abs(b.vx*NX[i0]+b.vy*NY[i0]);b.side=dir;cross(i0,dir,Math.max(500,v));b.el.dispatchEvent(new CustomEvent('through',{detail:dir}))}
+   if(!b.firm&&!b.tame&&past>b.give&&past<b.give+rad*2&&(b.give>0||past>24||-b.side*(b.vx*NX[i0]+b.vy*NY[i0])>60)){const dir=-b.side,v=Math.abs(b.vx*NX[i0]+b.vy*NY[i0]);b.side=dir;b.skip=.3;cross(i0,dir,clamp(v*1.6,b.stay?500:1500,1900));b.el.dispatchEvent(new CustomEvent('through',{detail:dir}))}
    else for(const p of b.pts){const rx=c*p[0]-s*p[1],ry=s*p[0]+c*p[1],px=b.x+rx,py=b.y+ry,i=near(px,py,i0-28,i0+28),dx=px-X[i],dy=py-Y[i];if(Math.abs(dy*NX[i]-dx*NY[i])>GAP*2)continue;const d=dx*NX[i]+dy*NY[i],pen=-b.side*(d-U[i]);if(pen<=0||pen>140)continue;n++;
     const nx=b.side*NX[i],ny=b.side*NY[i],vx=b.vx-b.w*ry,vy=b.vy+b.w*rx,vn=vx*nx+vy*ny-b.side*V[i],f=Math.max(0,K*pen-C*vn);
     const vt=-vx*NY[i]+vy*NX[i],ft=clamp(-vt*b.m*45/b.nl,-.62*f,.62*f),deep=Math.max(0,-b.side*d),x=b.firm||b.tame?900:360;

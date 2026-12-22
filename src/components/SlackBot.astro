@@ -15,9 +15,9 @@ const asks = [['pay', 'Why are payments failing?'], ['slow', 'Why is the reports
 <li class="msg"><i class="av a1" aria-hidden="true">M</i><div><p><b>Meera</b> <time>10:58</time></p><p>The checkout change is live.</p></div></li>
 <li class="msg"><i class="av a2" aria-hidden="true">R</i><div><p><b>Rohan</b> <time>11:01</time></p><p>Is anyone else seeing payments fail?</p></div></li>
 </ul>
-<div class="sl-send"><p data-prompt>Ask DevOps Bot</p><div data-choices>{asks.map(([k, t]) => <button type="button" data-q={k}>{t}</button>)}</div></div></div>
+<div class="sl-send"><p data-prompt>Ask DevOps Bot</p><div data-choices>{asks.map(([k, t]) => <button type="button" data-q={k}>{t}</button>)}</div><p class="no-js">The demo needs JavaScript. These are questions people can ask it.</p></div></div>
 </div>
-<div class="fix"><div class="fix-seat"><button type="button" class="fixcard" data-loose data-fix data-weight="1.5" disabled>Undo the 10:58 change</button><span data-empty>Its suggested fix lands here</span></div>
+<div class="fix needs-js"><div class="fix-seat"><button type="button" class="fixcard" data-loose data-fix data-weight="1.5" disabled>Undo the 10:58 change</button><span data-empty>Its suggested fix lands here</span></div>
 <fieldset class="who needs-js" data-who disabled><legend>Throw the fix at the line as</legend><label><input type="radio" name="as" value="bot" checked><span>the bot</span></label><label><input type="radio" name="as" value="me"><span>a person</span></label></fieldset></div>
 <figcaption>Illustration, invented data, sped up. The bot answers in Slack; this is a drawing of it.</figcaption></>
 : <div class="sys app-ui" data-system data-tight data-edge>

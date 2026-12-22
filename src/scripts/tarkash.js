@@ -50,7 +50,7 @@ function review(){go(3);asks();const s=$('[data-sec]'),p=$('[data-pub]');$('[dat
 /* Whoever asked for an app cannot publish it. The stamp does not stick. */
 function mine(b){b.remove();stamp.hidden=false;stamp.textContent='Your approval';settle();W()?.reset(stamp);if(W()){W().free(stamp,170,-620,{w:3.2});stamp.classList.add('flying')}else stamp.hidden=true;$('[data-pub]').textContent='Not you';$('[data-pub]').className='no';say('You own this app, so you cannot decide on it.');
  later(700,()=>act('Let a publisher decide',live))}
-function live(b){b.remove();stamp.hidden=false;stamp.textContent='Approved by a publisher';$('[data-pub]').textContent='';settle();if(W()){W().set(stamp,{land:false});W().seat(stamp,null)}stamp.classList.remove('flying');later(380,()=>{land(120);go(4);$('[data-state]').textContent='Live, limited release';$('[data-state]').classList.add('on');say('Published. It is in Limited Release for its owner.');$('[data-again]').hidden=false;asks()})}
+function live(b){b.remove();stamp.hidden=false;stamp.textContent='Approved';$('[data-pub]').textContent='';settle();if(W()){W().set(stamp,{land:false});W().seat(stamp,null)}stamp.classList.remove('flying');later(380,()=>{land(120);go(4);$('[data-state]').textContent='Live, limited release';$('[data-state]').classList.add('on');say('Published. It is in Limited Release for its owner.');$('[data-again]').hidden=false;asks()})}
 
 function reset(){run++;pick={};go(0);$('[data-idea]').hidden=false;$('[data-work]').hidden=true;$('[data-review]').hidden=true;$('[data-again]').hidden=true;R.classList.remove('working');$('[data-state]').classList.remove('on');stamp.hidden=true;stamp.classList.remove('flying');say('');
  for(const s of $$('.slot')){s.style.width='';s.classList.remove('full')}

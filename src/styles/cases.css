@@ -2,7 +2,7 @@
 @media (min-width:720px){html{scroll-padding-top:0}}
 .D2{--ink:#EDF7F4;--slate:#BFE0DC;color:var(--ink)}
 .split>.L:not(.bar),.split>.H,.two>.L,.two>.H,.th1>*,.st1>*,.cmp>*{position:relative}
-h2 .tile{flex:none;width:.62em;margin:0;box-shadow:none}h2:has(.tile){display:flex;align-items:center;gap:.22em}h2 i.tile{font-size:.53em;width:1.17em;line-height:1}
+h2 .tile{flex:none;width:.62em;margin:0;box-shadow:none}h2:has(.tile){display:flex;align-items:center;gap:.22em}
 .bar .go{min-width:15rem}
 /* Tarkash: the line stands shut until both approvals are in, then opens */
 .tk{--l0:.66;--l1:.5;display:grid;grid-template:repeat(5,auto)/60% minmax(0,1fr);padding-block:clamp(2.5rem,7vh,5rem) 1.5rem}

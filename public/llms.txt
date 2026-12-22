@@ -2,23 +2,25 @@
 
 > Forward Deployed Engineer, Agentic Initiatives at WonderLend Hubs, based in Jaipur, India. Builds AI agents and internal tools, then stays with the teams using them until they actually help. Every figure about his work has a source.
 
-## His own product
+## Vyaam
 
-- 2026, Vyaam: one app for your workouts, your food and your gym, on Android, iPhone and the web. https://vyaam.in
+- Since Jan 2026: one app for your workouts, your food and your gym, on Android, iPhone and the web. https://vyaam.in
 
 ## At work, WonderLend Hubs
 
-- Since Sep 2026, Tarkash: colleagues describe the AI assistant they need in plain words, and get a working one. It goes live after a security review and another person's approval. 16 agents and 4 apps live as of December 2026. Designed and led by Rishi, built with colleagues and a team of AI coding agents.
-- Since May 2026, DevOps Bot: when a system raises an alarm, it takes the first look and suggests a likely cause in Slack, the company's chat. A person makes any change. It gets about 1,500 alarms a month for a first look, and 121 colleagues have messaged it since July 2026.
+- Since Sep 2026, Tarkash: colleagues describe the AI assistant they need in plain words, and get a working one. An app built this way goes live after a security review and another person's approval. 16 agents and 4 apps live as of December 2026.
+- Since May 2026, DevOps Bot: ask it why something is broken; it takes the first look and suggests a likely cause in Slack, the company's chat. It changes nothing itself, a person makes the change. 121 colleagues have messaged it since July 2026.
 - Since Nov 2025, TenantHub: sets up everything a new client company needs, from one screen, then checks its own work. About 30 minutes to build and check a new setup, down from about a week from start to finish.
 - Apr to Nov 2026, Claude seat bot: let colleagues take turns with a shared number of Claude licences, called seats. 97% of about 11,000 bookings were assigned by the bot.
 - Sep 2026, AuditHub: drafts answers to the security questionnaires clients send, using answers the company approved before. A person reviews every answer.
 
-## More things he has built
+## More projects
 
 - AgentryKit: lets one person run a team of AI coding agents. Each works on its own copy of the code, nothing joins the main code until the project's checks pass, and a person approves what goes out.
 - Centient: a money tracker that fills itself in from payment alerts. A private Android app.
 - Land registry: a shared record of who owns which plot of land, kept on a blockchain. His final-year project, runners-up in a competition arranged by Secure Meters. https://github.com/rishi1508/land-registry-blockchain
+
+Most of this was built with colleagues, AI coding agents, or both.
 
 ## Recognition, oldest first
 

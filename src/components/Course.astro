@@ -1,10 +1,7 @@
 ---
-/* The line at rest, drawn for visitors without scripts. The living line reads the same numbers. */
-interface Props { d: string; n: string }
-const { d, n } = Astro.props;
-const part = (c: string, l: string) => {
-  const [a, b, s, t] = l.split(' ').map((v) => +v * 100), m = (s + t) / 2;
-  return { c, b, path: a === b ? `M${a} 0V100` : `M${a} 0V${s}C${a} ${m} ${b} ${m} ${b} ${t}V100` };
-};
+/* The line at rest. Visitors without scripts see this drawing; the living line reads its path from it. */
+import { path, last } from '../lib/course';
+interface Props { d: string; n: string; at?: string }
+const { d, n, at = '' } = Astro.props;
 ---
-{[part('wide', d), part('narrow', n)].map(({ c, b, path }) => <Fragment><svg class={`cross ${c}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d={`${path}H101V0z`} /><path class="ln" d={path} vector-effect="non-scaling-stroke" /></svg><i class={`run ${c}`} style={`left:${b}%`}></i></Fragment>)}
+{[['wide', d], ['narrow', n]].map(([c, s]) => <Fragment><svg class={`cross ${c} ${at}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d={`${path(s)}H101V0z`} /><path class="ln" d={path(s)} vector-effect="non-scaling-stroke" /></svg>{at !== 'end' && <i class={`run ${c} ${at}`} style={`left:${last(s)}%`}></i>}</Fragment>)}

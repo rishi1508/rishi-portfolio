@@ -1,8 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Course from '../components/Course.astro';
-import tarkash from '../pictures/tarkash.svg?raw';
-import devops from '../pictures/devops-bot.svg?raw';
+import Builder from '../components/Builder.astro';
+import SlackBot from '../components/SlackBot.astro';
+import { polygon } from '../lib/course';
 import tenanthub from '../pictures/tenanthub.svg?raw';
 import seat from '../pictures/seat-bot.svg?raw';
 import audit from '../pictures/audithub.svg?raw';
@@ -10,70 +11,75 @@ import agentry from '../pictures/agentrykit.svg?raw';
 import centient from '../pictures/centient.svg?raw';
 import land from '../pictures/land-registry.svg?raw';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/'), icon = `${base}icons/`;
-/* d and n: where the line enters, where it leaves, and the stretch in which it moves over (wide screens, phones). */
+/* The opening's projects, heaviest first. */
+const all = [['vyaam', 'Vyaam', 'vyaam.svg'], ['tarkash', 'Tarkash', 'tarkash.svg'], ['devops-bot', 'DevOps Bot', 'devops-bot-144.webp'], ['tenanthub', 'TenantHub', 'tenanthub.svg'], ['seat-bot', 'Claude seat bot', 'seat-bot-144.webp'], ['audithub', 'AuditHub', 'audithub.svg'], ['agentrykit', 'AgentryKit', 'agentrykit.svg'], ['centient', 'Centient', 'centient.svg'], ['land-registry', 'Land registry', 'land-registry.svg']];
+const neck = '.5 .07 .2 .38 s;.07 .93 .74 1 h';
+/* d and n: the course of the line on wide screens and on phones (see lib/course). */
 const work = [
-  { id: 'tarkash', side: 'r', d: '.64 .58 0 1', n: '.93 .07 0 1', name: 'Tarkash', img: 'tarkash.svg', date: 'Since September 2026', pic: tarkash,
+  { id: 'tarkash', side: 'r', p: 'r', d: '.64 .58 0 1', n: '.93 .07 0 1 h', name: 'Tarkash', img: 'tarkash.svg', date: 'Since September 2026',
     say: 'Colleagues describe the AI assistant they need in plain words, and get a working one.',
-    more: 'It goes live after a security review and another person’s approval.',
-    big: '16 agents and 4 apps', fig: 'live as of December 2026.', by: 'Designed and led by Rishi, built with colleagues and a team of AI coding agents.' },
-  { id: 'devops-bot', side: 'l', d: '.58 .42 0 1', n: '.07 .93 0 1', name: 'DevOps Bot', img: 'devops-bot-216.webp', date: 'Since May 2026', pic: devops,
-    say: 'When a system raises an alarm, it takes the first look and suggests a likely cause in Slack, the company’s chat.',
-    big: 'About 1,500 alarms', fig: 'a month get a first look. 121 colleagues have messaged it since July 2026.' },
-  { id: 'tenanthub', side: 'r', d: '.42 .58 0 1', n: '.93 .07 0 1', name: 'TenantHub', img: 'tenanthub.svg', date: 'Since November 2025', pic: tenanthub,
+    more: 'An app built this way goes live after a security review and another person’s approval.',
+    big: '16 agents and 4 apps', fig: 'live as of December 2026.' },
+  { id: 'devops-bot', side: 'l', p: 'l', d: '.58 .42 0 1 h', n: '.07 .93 0 1 h', name: 'DevOps Bot', img: 'devops-bot-216.webp', date: 'Since May 2026',
+    say: 'Ask it why something is broken. It takes the first look and suggests a likely cause in Slack, the company’s chat.',
+    more: 'It can look at everything it needs and change nothing. A person makes the change.',
+    big: '121 colleagues', fig: 'have messaged it since July 2026.' },
+  { id: 'tenanthub', side: 'r', p: 'l', d: '.8 .58 0 1 h', n: '.07 .93 0 1 h', name: 'TenantHub', img: 'tenanthub.svg', date: 'Since November 2025', pic: tenanthub,
     say: 'Sets up everything a new client company needs, from one screen, then checks its own work.',
     big: 'About 30 minutes', fig: 'to build and check a new setup, down from about a week from start to finish.' },
-  { id: 'seat-bot', side: 'l', d: '.58 .42 0 1', n: '.07 .93 0 1', name: 'Claude seat bot', img: 'seat-bot-216.webp', date: 'April to November 2026', pic: seat,
+  { id: 'seat-bot', side: 'l', p: 'l', d: '.58 .42 0 1 h', n: '.93 .93 0 1', name: 'Claude seat bot', img: 'seat-bot-216.webp', date: 'April to November 2026', pic: seat,
     say: 'Let colleagues take turns with a shared number of Claude licences, called seats. When one turn ended, the next one started by itself.',
     big: '97%', fig: 'of about 11,000 bookings were assigned by the bot.' },
-  { id: 'audithub', side: 'r', d: '.42 .5 0 1', n: '.93 .07 0 1', name: 'AuditHub', img: 'audithub.svg', date: 'September 2026', pic: audit,
+  { id: 'audithub', side: 'r', p: 'r', d: '.42 .5 0 1', n: '.93 .07 0 1 h', name: 'AuditHub', img: 'audithub.svg', date: 'September 2026', pic: audit,
     say: 'Drafts answers to the long security questionnaires clients send, using answers the company approved before.',
     fig: 'A person reviews every answer.' },
 ];
-const draw = (s: string) => s.replace('devops-bot-216.webp', `${icon}devops-bot-216.webp`);
 ---
 
 <Layout>
 <main data-page>
-<section class="hero" id="top" data-tone="hero" data-line=".66 .66 0 1" data-line-s=".5 .93 .27 .45"><Course d=".66 .66 0 1" n=".5 .93 .27 .45" />
+<section class="hero" id="top" data-tone="hero"><Course d=".66 .66" n={neck} /><Course d=".66 .045 0 1 h" n=".93 .07 0 1 h" at="end" />
 <h1 class="name">Rishi Mishra</h1>
-<div class="hum" data-clip><div class="name" aria-hidden="true">Rishi Mishra</div><img src={`${base}rishi-portrait-800.webp`} srcset={`${base}rishi-portrait-400.webp 400w,${base}rishi-portrait-800.webp 800w`} sizes="(max-width:719px) 60vw,42vw" width="800" height="1000" alt="Rishi Mishra in a white t-shirt, leaning on a wooden railing outdoors." fetchpriority="high"></div>
+<div class="hum" data-clip style={`--neck:${polygon(neck)}`}><div class="name" aria-hidden="true">Rishi Mishra</div><img data-tight="grab" src={`${base}rishi-portrait-800.webp`} srcset={`${base}rishi-portrait-400.webp 400w,${base}rishi-portrait-800.webp 800w`} sizes="(max-width:719px) 95vw,36vw" width="800" height="1000" alt="Rishi Mishra in a white t-shirt, leaning on a wooden railing outdoors." fetchpriority="high"></div>
 <div class="claim"><p class="role">Forward Deployed Engineer at WonderLend Hubs</p><p class="lede">I build AI agents and internal tools, then stay with the teams using them until they actually help.</p>
-<div class="leads"><a href="#vyaam"><img src={`${icon}vyaam.svg`} alt="" width="56" height="56"><span><b>Vyaam</b>My own product: one app for your workouts, your food and your gym</span></a><a href="#tarkash"><img src={`${icon}tarkash.svg`} alt="" width="56" height="56"><span><b>Tarkash</b>At work: AI assistants, described in plain words and built for colleagues</span></a></div></div>
+<ul class="heap" data-heap aria-label="Projects">{all.map(([id, name, img]) => <li><a href={`#${id}`} data-loose><img src={icon + img} alt="" width="40" height="40">{name}</a></li>)}</ul></div>
 </section>
 
-<section class="pl vy" id="vyaam" data-tone="vyaam" data-line=".66 .5 0 1" data-line-s=".93 .93 0 1" aria-labelledby="own"><Course d=".66 .5 0 1" n=".93 .93 0 1" />
-<div class="g" style="--c:50%"><div class="L"><h2 class="part" id="own">My own product</h2><p class="intro">Something I design, build and run myself.</p><h3 class="big"><img src={`${icon}vyaam.svg`} alt="" width="84" height="84">Vyaam</h3><p class="say">One app for your workouts, your food and your gym. You train with it, and your gym runs its front desk on it.</p></div>
-<div class="R mid"><p>Started on 31 January 2026. It was on Google Play 250 days later and on the App Store in November.</p><ul class="get"><li><a href="https://vyaam.in">vyaam.in</a></li><li><a href="https://app.vyaam.in">Open the web app</a></li><li><a href="https://play.google.com/store/apps/details?id=in.vyaam.app">Google Play</a></li><li><a href="https://apps.apple.com/in/app/vyaam-gym-diet-ai-coach/id6829661768">App Store</a></li></ul><p class="by">Designed, directed and shipped by Rishi, working with a team of AI coding agents.</p></div></div>
-<div class="g demo" style="--c:50%" data-demo><div class="L"><h4>You are Sneha, at the gym door.</h4><div class="door"><svg class="ring" viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="f" cx="60" cy="60" r="50"/><circle class="gr" cx="60" cy="60" r="50" stroke-width="8" pathLength="1" transform="rotate(-90 60 60)"/><text class="n" x="60" y="77" text-anchor="middle">S</text><path class="k" d="M38 62l15 15 30-32" stroke-width="8" pathLength="1"/></svg><div><p role="status"><strong data-in>Lanternfox Gym</strong><span>11:02 am</span></p><button class="btn needs-js" data-check>Check in</button></div></div><p class="note">Demo, invented data</p></div>
-<div class="R desk"><h4>The front desk sees it.</h4><p class="count">Checked in today <b data-count>7</b></p><ul><li class="me-row"><i data-wait>The next member appears here</i><div><b>Sneha</b><span>11:02 am</span></div></li><li><div><b>Rohan</b><span>11:00 am</span></div></li><li><div><b>Ishaan</b><span>10:56 am</span></div></li><li><div><b>Meera</b><span>10:51 am</span></div></li></ul></div></div>
+<section class="pl vy" id="vyaam" data-tone="vyaam" aria-labelledby="own"><Course d=".045 .5 0 1 h" n=".07 .93 0 1 h" />
+<div class="g" style="--c:50%"><div class="L"><h2 class="big" id="own" data-tight><img data-loose src={`${icon}vyaam.svg`} alt="" width="84" height="84">Vyaam</h2><p class="say">One app for your workouts, your food and your gym. You train with it, and your gym runs its front desk on it.</p></div>
+<div class="R mid"><p>Started on 31 January 2026. It was on Google Play 250 days later and on the App Store in November.</p><p class="stores"><a href="https://play.google.com/store/apps/details?id=in.vyaam.app"><img src={`${base}badges/google-play.png`} alt="Get it on Google Play" width="646" height="250" loading="lazy"></a><a href="https://apps.apple.com/in/app/vyaam-gym-diet-ai-coach/id6829661768"><img src={`${base}badges/app-store.svg`} alt="Download on the App Store" width="120" height="40" loading="lazy"></a></p><ul class="get"><li><a href="https://vyaam.in"><img src={`${icon}vyaam.svg`} alt="" width="36" height="36" loading="lazy">vyaam.in</a></li><li><a href="https://app.vyaam.in"><img src={`${icon}vyaam.svg`} alt="" width="36" height="36" loading="lazy">Open the web app</a></li></ul></div></div>
+<div class="g demo" style="--c:50%" data-demo><div class="L"><h3>You are Sneha, at the gym door.</h3><div class="door"><svg class="ring" viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="f" cx="60" cy="60" r="50"/><circle class="gr" cx="60" cy="60" r="50" stroke-width="8" pathLength="1" transform="rotate(-90 60 60)"/><text class="n" x="60" y="77" text-anchor="middle">S</text><path class="k" d="M38 62l15 15 30-32" stroke-width="8" pathLength="1"/></svg><div><p role="status"><strong data-in>Lanternfox Gym</strong><span>11:02 am</span></p><button class="btn needs-js" data-check>Check in</button></div></div><p class="note">Demo, invented data</p></div>
+<div class="R desk"><h3>The front desk sees it.</h3><p class="count">Checked in today <b data-count>7</b></p><ul><li class="me-row"><i data-wait>The next member appears here</i><div><b>Sneha</b><span>11:02 am</span></div></li><li><div><b>Rohan</b><span>11:00 am</span></div></li><li><div><b>Ishaan</b><span>10:56 am</span></div></li><li><div><b>Meera</b><span>10:51 am</span></div></li></ul></div></div>
 </section>
-<section class="pl vy shots" data-tone="vyaam" data-line=".5 .64 0 1" data-line-s=".93 .93 0 1" aria-label="Vyaam screens"><Course d=".5 .64 0 1" n=".93 .93 0 1" />
+<section class="pl vy shots" data-tone="vyaam" aria-label="Vyaam screens"><Course d=".5 .64 0 1 h" n=".93 .93 0 1" />
 <div class="g" style="--c:64%"><div class="L two"><figure><figcaption>Members log their training</figcaption><img src={`${icon}vyaam-train-360.webp`} srcset={`${icon}vyaam-train-360.webp 360w,${icon}vyaam-train-720.webp 720w`} sizes="(max-width:719px) 44vw,20vw" width="360" height="540" loading="lazy" alt="Vyaam workout screen: a squat set of 67.5 kg by 10 being logged, with a rest timer running."></figure><figure><figcaption>and keep up with their gym.</figcaption><img src={`${icon}vyaam-mygym-360.webp`} srcset={`${icon}vyaam-mygym-360.webp 360w,${icon}vyaam-mygym-720.webp 720w`} sizes="(max-width:719px) 44vw,20vw" width="360" height="540" loading="lazy" alt="Vyaam gym screen for a member: holiday hours, membership, and today’s classes."></figure></div>
 <div class="R"><figure><figcaption>Staff see who has come in. <small>Real app screens, example people</small></figcaption><img src={`${icon}vyaam-desk-360.webp`} srcset={`${icon}vyaam-desk-360.webp 360w,${icon}vyaam-desk-720.webp 720w`} sizes="(max-width:719px) 80vw,20vw" width="360" height="540" loading="lazy" alt="Vyaam front desk screen: a list of members who came in today, with times."></figure></div></div>
 </section>
 
-{work.map((w) => (
-<section class={`p${w.side} ${w.id === 'audithub' ? 'less' : ''}`} id={w.id} data-tone="work" data-line={w.d} data-line-s={w.n} aria-labelledby={`h-${w.id}`}><Course d={w.d} n={w.n} />
+{work.map((w) => (<>
+<section class={`p${w.p} ${w.id === 'audithub' ? 'less' : ''}`} id={w.id} data-tone="work" aria-labelledby={`h-${w.id}`}><Course d={w.d} n={w.n} />
 {w.id === 'devops-bot' && <i id="alarm"></i>}
 <div class={`g ${w.side === 'r' ? 'flip' : ''}`} style={`--c:${+w.d.split(' ')[1] * 100}%`}>
-{w.id === 'tarkash' && <div class="L head"><h2 class="part" id="work">At work, WonderLend Hubs</h2><p class="intro">Tools I build with and for my colleagues.</p></div>}
-<div class={w.side === 'r' ? 'R' : 'L'}><h3 class="big" id={`h-${w.id}`}><img src={icon + w.img} alt="" width="84" height="84" loading="lazy">{w.name}</h3><p class="date">{w.date}</p><p class="say">{w.say}</p>{w.more && <p>{w.more}</p>}<p class="fig">{w.big && <b>{w.big}</b>} {w.fig}</p>{w.by && <p class="by">{w.by}</p>}</div>
-<figure class={w.side === 'r' ? 'L' : 'R'}><Fragment set:html={draw(w.pic)} /><figcaption>Illustration, invented data</figcaption></figure>
-{w.id === 'devops-bot' && <div class="L try needs-js"><h4>You are the bot. Try to undo the change.</h4><p><button class="btn card" data-card>Undo the change</button> <button class="btn" data-ok>Do it as a person</button></p><p role="status" data-say>Drag “Undo the change” over the line, or press it.</p></div>}</div></section>))}
+{w.id === 'tarkash' && <div class="L head"><h2 class="part" id="work" data-tight>At work, WonderLend Hubs</h2><p class="intro">Tools I build with and for my colleagues.</p></div>}
+<div class={w.side === 'r' ? 'R' : 'L'}><h3 class="big" id={`h-${w.id}`} data-tight><img data-loose src={icon + w.img} alt="" width="84" height="84" loading="lazy">{w.name}</h3><p class="date">{w.date}</p><p class="say">{w.say}</p>{w.more && <p>{w.more}</p>}<p class="fig">{w.big && <b>{w.big}</b>} {w.fig}</p></div>
+{w.id === 'tarkash' && <figure class="L"><Builder /></figure>}
+{w.id === 'devops-bot' && <figure class="R"><SlackBot part="chat" /></figure>}
+{w.pic && <figure class={w.side === 'r' ? 'L' : 'R'} data-tight="grab" data-edge><Fragment set:html={w.pic} /><figcaption>Illustration, invented data</figcaption></figure>}</div></section>
+{w.id === 'devops-bot' && <section class="pr live" data-tone="work" aria-label="The live system the bot looks at"><Course d=".42 .8 0 1 h" n=".93 .07 0 1 h" /><div class="g" style="--c:80%"><div class="L"><SlackBot part="system" /></div></div></section>}</>))}
 
-<section class="pl" id="more" data-tone="more" data-line=".5 .42 0 1" data-line-s=".07 .93 0 1" aria-labelledby="projects"><Course d=".5 .42 0 1" n=".07 .93 0 1" />
-<div class="g" style="--c:42%" id="experience"><div class="L"><h2 class="part" id="projects">More things I’ve built</h2><p class="intro">Ideas I wanted to see working.</p><h3 class="big" id="agentrykit"><img src={`${icon}agentrykit.svg`} alt="" width="84" height="84" loading="lazy">AgentryKit</h3><p class="say">Lets one person run a team of AI coding agents.</p><p>Each agent works on its own copy of the code. Nothing joins the main code until the project’s checks pass, and you approve what goes out.</p></div>
-<figure class="R"><Fragment set:html={agentry} /><figcaption>Illustration, invented data</figcaption></figure></div></section>
-<section class="pl pair" data-tone="more" data-line=".42 .5 0 1" data-line-s=".93 .93 0 1" aria-label="More of my own projects"><Course d=".42 .5 0 1" n=".93 .93 0 1" />
-<div class="g" style="--c:50%"><div class="L"><h3 class="big" id="centient"><img src={`${icon}centient.svg`} alt="" width="84" height="84" loading="lazy">Centient</h3><p class="say">A money tracker that fills itself in.</p><p>It turns payment alerts into a record of spending, asks one question when it is unsure, and can show the entries behind a total. A private Android app.</p><figure><Fragment set:html={centient} /><figcaption>Example data</figcaption></figure></div>
-<div class="R"><h3 class="big" id="land-registry"><img src={`${icon}land-registry.svg`} alt="" width="84" height="84" loading="lazy">Land registry</h3><p class="say">A shared record of who owns which plot of land, kept on a blockchain.</p><p>My final-year project, runners-up in a competition arranged by Secure Meters. <a href="https://github.com/rishi1508/land-registry-blockchain" rel="noopener">Source on GitHub</a></p><figure><Fragment set:html={land} /><figcaption>Illustration, invented data</figcaption></figure></div></div></section>
+<section class="pl" id="more" data-tone="more" aria-labelledby="projects"><Course d=".5 .42 0 1" n=".07 .93 0 1 h" />
+<div class="g" style="--c:42%" id="experience"><div class="L"><h2 data-tight class="part" id="projects">More projects</h2><p class="intro">Ideas I wanted to see working.</p><h3 class="big" id="agentrykit" data-tight><img data-loose src={`${icon}agentrykit.svg`} alt="" width="84" height="84" loading="lazy">AgentryKit</h3><p class="say">Lets one person run a team of AI coding agents.</p><p>Each agent works on its own copy of the code. Nothing joins the main code until the project’s checks pass, and you approve what goes out.</p></div>
+<figure class="R" data-tight="grab" data-edge><Fragment set:html={agentry} /><figcaption>Illustration, invented data</figcaption></figure></div></section>
+<section class="pl pair" data-tone="more" aria-label="More projects, continued"><Course d=".42 .5 0 1" n=".93 .93 0 1" />
+<div class="g" style="--c:50%"><div class="L"><h3 class="big" id="centient" data-tight><img data-loose src={`${icon}centient.svg`} alt="" width="84" height="84" loading="lazy">Centient</h3><p class="say">A money tracker that fills itself in.</p><p>It turns payment alerts into a record of spending, asks one question when it is unsure, and can show the entries behind a total. A private Android app.</p><figure data-tight="grab" data-edge><Fragment set:html={centient} /><figcaption>Example data</figcaption></figure></div>
+<div class="R"><h3 class="big" id="land-registry" data-tight><img data-loose src={`${icon}land-registry.svg`} alt="" width="84" height="84" loading="lazy">Land registry</h3><p class="say">A shared record of who owns which plot of land, kept on a blockchain.</p><p>My final-year project, runners-up in a competition arranged by Secure Meters. <a href="https://github.com/rishi1508/land-registry-blockchain" rel="noopener">Source on GitHub</a></p><figure data-tight="grab" data-edge><Fragment set:html={land} /><figcaption>Illustration, invented data</figcaption></figure></div></div></section>
 
-<section class="pr both" id="about" data-tone="more" data-line=".5 .5 0 1" data-line-s=".93 .07 0 1" aria-label="How I build, and recognition"><Course d=".5 .5 0 1" n=".93 .07 0 1" />
-<div class="g" style="--c:50%" id="start"><div class="L" id="approach"><h2 class="part">How I build</h2><ul class="rows">
+<section class="pr both" id="about" data-tone="more" aria-label="How I build, and recognition"><Course d=".5 .5 0 1" n=".93 .07 0 1 h" />
+<div class="g" style="--c:50%" id="start"><div class="L" id="approach"><h2 data-tight class="part">How I build</h2><ul class="rows">
 <li><h3>Built to be adopted, not tolerated.</h3><p>I sit with a team, watch how they work and change the tool until it fits.</p></li>
 <li><h3>Limits in the system, not in the instructions.</h3><p>What an AI agent may do is set by its permissions. Nothing it is told can widen them.</p></li>
 <li><h3>Numbers I can explain.</h3><p>Every figure here has a source. Ask me how it was counted.</p></li></ul></div>
-<div class="R" id="recognition"><h2 class="part">Recognition</h2><ul class="rows">
+<div class="R" id="recognition"><h2 data-tight class="part">Recognition</h2><ul class="rows">
 <li><h3>Runners-up, competition arranged by Secure Meters</h3><p>The land registry, my final-year project.</p></li>
 <li><h3>Winner, internal hackathon, WonderLend Hubs</h3><p>April 2026. An AI invoice portal, since made part of the company’s workflow.</p></li>
 <li><h3>3rd place, Google Build with AI: Code for Communities</h3><p>July 2026. Run by Google Developer Groups, among 7,000+ teams. Smart Health, built with Rupesh Sharma, Isha Desai and Devik Bansal, presented to Members of Parliament in New Delhi. <a href="https://certificate.hack2skill.com/verify/2026CFC-W00041" rel="noopener">Verify certificate</a></p></li>
@@ -81,11 +87,15 @@ const draw = (s: string) => s.replace('devops-bot-216.webp', `${icon}devops-bot-
 <div class="g cv" style="--c:50%" id="skills"><div class="L"><p><b>At WonderLend Hubs since June 2025.</b> Associate DevOps Engineer until October 2026, Forward Deployed Engineer since November. BE in Electronics and Computer Science, MBM Engineering College, Jodhpur.</p></div>
 <div class="R"><p><b>Day to day.</b> AWS, Terraform, Python, GitLab CI, Docker and Linux. For agents: the Claude API, tool use, permissioned agents, Slack integrations, evaluation and cost measurement.</p></div></div></section>
 
-<section class="pl ct" id="contact" data-tone="more" data-line=".5 .66 0 1" data-line-s=".07 .93 0 1" aria-labelledby="ctt"><Course d=".5 .66 0 1" n=".07 .93 0 1" />
-<div class="g" style="--c:66%"><div class="L"><h2 id="ctt" class="part">Write to me</h2><p class="intro">Email is the best way to reach me.</p><a class="addr" href="mailto:rishimishra1508@gmail.com">rishimishra1508<wbr>@gmail.com</a><p class="reach"><button class="btn needs-js" data-copy>Copy email</button><a href="https://www.linkedin.com/in/rishimishra1508" rel="noopener">LinkedIn</a><a href="https://github.com/rishi1508" rel="noopener">GitHub</a><span>Jaipur, India</span><span class="vh" role="status" data-copied></span></p></div></div></section>
+<section class="pl ct" id="contact" data-tone="more" aria-labelledby="ctt"><Course d=".5 .66 0 1 h" n=".07 .93 0 1 h" />
+<div class="g" style="--c:66%"><div class="L"><h2 data-tight id="ctt" class="part">Write to me</h2><p class="intro">Email is the best way to reach me.</p><a class="addr" href="mailto:rishimishra1508@gmail.com">rishimishra1508<wbr>@gmail.com</a><p class="reach"><button class="btn needs-js" data-copy>Copy email</button><a href="https://www.linkedin.com/in/rishimishra1508" rel="noopener">LinkedIn</a><a href="https://github.com/rishi1508" rel="noopener">GitHub</a><span>Jaipur, India</span><span class="vh" role="status" data-copied></span></p><p class="by">Most of what you see here was built with colleagues, AI coding agents, or both.</p></div></div></section>
 </main>
+<button class="tidy" data-tidy hidden>Tidy up</button>
 <script>
-  import '../scripts/water.js';
   import '../scripts/play.js';
+  /* The engine loads after the first screen is up, or as soon as someone moves. */
+  let on=false;const go=()=>{if(!on){on=true;import('../scripts/world.js')}},idle=()=>'requestIdleCallback' in window?requestIdleCallback(go,{timeout:900}):setTimeout(go,200);
+  for(const e of ['pointermove','touchstart','scroll','keydown'])addEventListener(e,go,{once:true,passive:true});
+  document.readyState==='complete'?idle():addEventListener('load',idle);
 </script>
 </Layout>

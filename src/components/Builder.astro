@@ -1,0 +1,27 @@
+---
+/* Tarkash, small: choose the words, read the plan, try the app, send it for review. Look follows the real builder; the data is invented. */
+const words = [
+  ['who', 'Who', [['field', 'the field team'], ['sales', 'the sales team'], ['new', 'new joiners']]],
+  ['what', 'Does what', [['leave', 'ask about leave'], ['invoice', 'ask about invoice status'], ['week', 'settle in, week one']]],
+  ['lang', 'Language', [['en', 'English'], ['hi', 'Hindi'], ['both', 'English and Hindi']]],
+];
+const steps = ['Idea', 'Plan', 'Build & try', 'Review', 'Live'];
+---
+<div class="tk app-ui" data-builder data-tight data-edge>
+<ol class="tk-steps" aria-label="Stages">{steps.map((s, i) => <li aria-current={i ? undefined : 'step'}><i aria-hidden="true"></i><span>{s}</span></li>)}</ol>
+<div class="tk-idea" data-idea>
+<p class="tk-say">I need a small app where <span class="slot" data-slot="who">who</span> can <span class="slot" data-slot="what">do what</span>, in <span class="slot" data-slot="lang">which language</span>.</p>
+<p class="tk-hint needs-js" data-hint>Pick up the words and drop them in, or press them.</p>
+</div>
+<div class="tk-words">{words.map(([k, label, list]) => <div role="group" aria-label={label as string}>{(list as string[][]).map(([v, t]) => <button type="button" class="word" data-loose data-k={k} data-v={v} aria-pressed="false">{t}</button>)}</div>)}</div>
+<div class="tk-work" data-work hidden>
+<aside><h4>The request</h4><dl><div><dt>For</dt><dd data-seat="who"></dd></div><div><dt>Lets them</dt><dd data-seat="what"></dd></div><div><dt>Speaks</dt><dd data-seat="lang"></dd></div></dl>
+<h4>What must never be shown or saved</h4><p class="tk-limit" data-limit></p>
+<ul class="tk-review" data-review hidden><li><span>Security review</span><b data-sec>Checking</b></li><li class="pub"><span>Publisher</span><b data-pub>Waiting for a person</b><em class="stamp" data-loose data-stamp data-weight="2" hidden>Approved</em></li></ul></aside>
+<div class="tk-chat"><header data-part><b data-name>The builder</b><span class="pill" data-state>Simplified plan</span></header>
+<div class="tk-log" data-log data-part></div>
+<div class="tk-ask" data-ask data-part></div></div>
+</div>
+<p class="tk-foot"><span role="status" data-tell></span><button type="button" class="tk-btn quiet" data-again hidden>Start again</button></p>
+</div>
+<figcaption>Illustration, invented data, sped up</figcaption>

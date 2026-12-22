@@ -1,0 +1,26 @@
+---
+/* DevOps Bot, small: ask it in the team chat (part chat), and watch it look at the system below the line (part system). */
+interface Props { part: 'chat' | 'system' }
+const { part } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/'), bot = `${base}icons/devops-bot-144.webp`;
+const asks = [['pay', 'Why are payments failing?'], ['slow', 'Why is the reports page so slow?'], ['mail', 'Why didn’t the morning emails go out?']];
+---
+{part === 'chat' ? <>
+<div class="sl app-ui" data-slack data-tight data-edge>
+<nav class="sl-side" aria-hidden="true"><b>Channels</b><span># general</span><span class="on"># help</span><span># releases</span><b>Apps</b><span><img src={bot} alt="" width="20" height="20" loading="lazy">DevOps Bot</span></nav>
+<div class="sl-main"><header><b># help</b></header>
+<ul class="sl-log" data-thread>
+<li class="msg"><i class="av a4" aria-hidden="true">S</i><div><p><b>Sneha</b> <time>10:31</time></p><p>Does anyone have the new office wifi name?</p></div></li>
+<li class="msg"><i class="av a2" aria-hidden="true">R</i><div><p><b>Rohan</b> <time>10:33</time></p><p>It is on the notice board, second floor.</p></div></li>
+<li class="msg"><i class="av a1" aria-hidden="true">M</i><div><p><b>Meera</b> <time>10:58</time></p><p>The checkout change is live.</p></div></li>
+<li class="msg"><i class="av a2" aria-hidden="true">R</i><div><p><b>Rohan</b> <time>11:01</time></p><p>Is anyone else seeing payments fail?</p></div></li>
+</ul>
+<div class="sl-send"><p data-prompt>Ask DevOps Bot</p><div data-choices>{asks.map(([k, t]) => <button type="button" data-q={k}>{t}</button>)}</div></div></div>
+</div>
+<div class="fix"><div class="fix-seat"><button type="button" class="fixcard" data-loose data-fix data-weight="1.5" disabled>Undo the 10:58 change</button><span data-empty>Its suggested fix lands here</span></div>
+<fieldset class="who needs-js" data-who disabled><legend>Throw the fix at the line as</legend><label><input type="radio" name="as" value="bot" checked><span>the bot</span></label><label><input type="radio" name="as" value="me"><span>a person</span></label></fieldset></div>
+<figcaption>Illustration, invented data, sped up. The bot answers in Slack; this is a drawing of it.</figcaption></>
+: <div class="sys app-ui" data-system data-tight data-edge>
+<div class="sys-chart"><p><b data-metric>Failed payments a minute</b><span data-now>46</span></p><svg viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true"><path class="ok" d="M0 120H600" vector-effect="non-scaling-stroke" /><path class="area" data-area d="" /><path class="ln" data-ln d="M0 118L30 121 60 117 90 120 120 118 150 121 180 117 210 119 240 118 262 84 285 60 310 44 340 38 370 30 400 41 430 28 460 36 490 26 520 34 550 24 580 32 600 27" vector-effect="non-scaling-stroke" /></svg><p class="sys-say" role="status" data-tellsys>The live system. The line keeps the bot out of it.</p></div>
+<ul class="sys-parts" data-parts><li><b>Error logs</b><span>Not looked at yet</span></li><li><b>Recent changes</b><span>Not looked at yet</span></li><li><b>Other services</b><span>Not looked at yet</span></li></ul>
+</div>}

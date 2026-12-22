@@ -1,4 +1,5 @@
 /* Tokens, resets and small shared parts. */
+@font-face{font-family:IntA;src:local('Arial'),local('Liberation Sans');size-adjust:107%}
 @font-face{font-family:LitA;src:local('Georgia')}
 @font-face{font-family:LitB;src:local('Liberation Serif'),local('Times New Roman');size-adjust:113%}
 :root{color-scheme:light dark;

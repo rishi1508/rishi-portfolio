@@ -13,7 +13,7 @@ the other what a person decides. Each case uses the line in its own way.
   Bot), `cases.css` (the other cases, 404, print).
 - `src/scripts/line.js` draws the line and runs the opening, Vyaam and DevOps Bot.
   `cases.js` runs Tarkash, TenantHub, the seat bot and contact. No framework.
-- Fonts: Bricolage Grotesque and Literata, self-hosted, subset to Latin (OFL).
+- Fonts: Bricolage Grotesque, Literata and (in the app demos) Inter, self-hosted, subset to Latin (OFL).
 
 ## Content rules
 

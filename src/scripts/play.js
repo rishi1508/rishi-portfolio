@@ -2,6 +2,9 @@
 import './tarkash.js';
 import './devops.js';
 const $=s=>document.querySelector(s);
+/* The other demos load when they are near. */
+const near=new IntersectionObserver((q,o)=>{for(const e of q)if(e.isIntersecting){o.unobserve(e.target);LOAD[e.target.id]()}},{rootMargin:'1200px 0px'}),LOAD={tenanthub:()=>import('./tenanthub.js')};
+for(const id in LOAD)near.observe(document.getElementById(id));
 /* Vyaam: check in, and the front desk sees it. */
 {const b=$('[data-check]'),d=$('[data-demo]');b.onclick=()=>{const on=d.classList.toggle('in');$('[data-in]').textContent=on?'You’re checked in':'Lanternfox Gym';$('[data-count]').textContent=on?8:7;b.textContent=on?'Start again':'Check in';if(on){const r=b.getBoundingClientRect();setTimeout(()=>window.World?.splashAt(r.right+90,r.top+r.height/2,900),420)}}}
 /* Contact. */

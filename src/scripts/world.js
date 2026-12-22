@@ -65,7 +65,7 @@ onStep(h=>{
    b.nl=Math.max(2,n);if(n&&!b.on&&b.mode!=='held'){b.on=true;b.el.dispatchEvent(new CustomEvent('rest'))}if(!n)b.on=false;b.touch=n}
   if(!b.touch&&!b.firm&&!b.tame&&Math.abs(dc)>rad+3)b.side=dc>0?1:-1;
   /* edges hold only what comes from above */
-  if(b.mode!=='held')for(const e of edges){if(b.y>e.y||b.y<e.y-400)continue;const K=b.m*SOLID/b.nc,C=b.m*62/b.nc;let n=0;for(const p of b.pts){const rx=c*p[0]-s*p[1],ry=s*p[0]+c*p[1],pen=b.y+ry-e.y,px=b.x+rx;if(pen<=0||px<e.x0||px>e.x1)continue;n++;const vy=b.vy+b.w*rx,vx=b.vx-b.w*ry,f=Math.max(0,K*pen-C*vy);push(b,rx,ry,clamp(-vx*b.m*16/b.nc,-.55*f,.55*f)*h,-f*h);if(e.t)e.t.vy+=f*h/(e.t.m*150)}if(n)b.nc=Math.max(2,n)}
+  if(b.mode!=='held')for(const e of edges){if(b.y>e.y||b.y<e.y-400)continue;const K=b.m*SOLID/b.nc,C=b.m*62/b.nc;let n=0;for(const p of b.pts){const rx=c*p[0]-s*p[1],ry=s*p[0]+c*p[1],pen=b.y+ry-e.y,px=b.x+rx;if(pen<=0||px<e.x0||px>e.x1)continue;n++;const vy=b.vy+b.w*rx,vx=b.vx-b.w*ry,f=Math.max(0,K*pen-C*vy);push(b,rx,ry,clamp(-vx*b.m*16/b.nc,-.55*f,.55*f)*h,-f*h);if(e.t)e.t.vy+=f*h/(e.t.m*150)}if(n){b.nc=Math.max(2,n);if(b.own){b.vy=Math.max(b.vy,-240);b.vx*=1-10*h;b.w*=1-14*h}}}
   const hw=b.wd/2*.8;if(b.x<hw){b.x=hw;b.vx=Math.abs(b.vx)*.4}if(b.x>L.W-hw){b.x=L.W-hw;b.vx=-Math.abs(b.vx)*.4}}
  /* each other */
  for(let i=0;i<act.length;i++)for(let j=i+1;j<act.length;j++){const A=act[i],B=act[j],R=(A.wd+B.wd+A.ht+B.ht)/2;if(Math.abs(A.x-B.x)>R||Math.abs(A.y-B.y)>R||A.side!==B.side&&!A.firm)continue;touch(A,B,h)}
@@ -98,13 +98,13 @@ onFrame(dt=>{
   else{if(b.stay&&b.mode==='free'&&b.s0){
     /* Settled in the bend again: it belongs there. Fallen out of sight: it goes back while nobody is looking, so names never follow a reader down the page. */
     if(!lost(b)){if(!b.tame&&b.touch&&b.age>1&&Math.abs(b.vx)+Math.abs(b.vy)<60)b.tame=true}else if(away(b.y)&&away(b.hy)){b.x=b.hx;b.y=b.hy;b.a=b.vx=b.vy=b.w=0;b.side=b.s0;b.tame=true}}
-   if(b.mode==='free'&&(!b.stay||lost(b)))moved++;if(b.mode==='held'||act.includes(b)&&(Math.abs(b.vx)+Math.abs(b.vy)>9||Math.abs(b.w)>.12))slow=false}
+   if(b.mode==='free'&&!b.own&&(!b.stay||lost(b)))moved++;if(b.mode==='held'||act.includes(b)&&(Math.abs(b.vx)+Math.abs(b.vy)>9||Math.abs(b.w)>.12))slow=false}
   const out=b.mode!=='home';if(out!==b.out)b.el.classList.toggle('loose',b.out=out);const dx=b.x-b.lx,dy=b.y-b.ly;b.drawn=[dx,dy];const s=T(dx,dy,b.a);if(s!==b.last)b.el.style.transform=b.last=s}
  quiet=slow?quiet+dt:0;if(quiet>.45)for(const b of act)b.vx=b.vy=b.w=0;else if(act.length)busy=true;
  rest=slow;if(!moved||!slow&&document.activeElement!==tidy)tidy.hidden=true;else if(tidy.hidden&&!spotting)spot();return busy});
 /* A page that starts or stops carries everything on it along, like a tray. */
 onScroll(a=>{if(!ready||Math.abs(a)<60)return;const k=clamp(a,-1500,1500);for(const t of tights)if(t.shown){t.vy-=k*.07/t.m**.4;t.w+=k*.00016*(t.w0>400?1:1.8)}
- for(const b of bodies)if(b.shown&&(b.mode==='home'||live(b))){if(b.mode==='home'){if(!b.land){b.vy-=k*.09;b.w+=k*.0012*(b.wd%2<1?1:-1)}}else if(b.mode==='free'){if(a<0)b.vy=Math.min(b.vy,Math.max(b.vy+k*.3,b.stay?-380:-650));b.w=clamp(b.w+k*.0011,-2.5,2.5)}}quiet=0});
+ for(const b of bodies)if(b.shown&&(b.mode==='home'||live(b))){if(b.mode==='home'){if(!b.land&&b.el.dataset.snug===undefined){b.vy-=k*.09;b.w+=k*.0012*(b.wd%2<1?1:-1)}}else if(b.mode==='free'){if(a<0)b.vy=Math.min(b.vy,Math.max(b.vy+k*.3,b.stay?-380:-650));b.w=clamp(b.w+k*.0011,-2.5,2.5)}}quiet=0});
 
 /* ---- hands ---- */
 let grab=null,pile=()=>{};
@@ -135,7 +135,7 @@ function spot(wait=200){clearTimeout(spotting);spotting=setTimeout(()=>{spotting
  if(document.activeElement!==tidy)tidy.hidden=true},wait)}
 addEventListener('scroll',()=>{if(moved){if(document.activeElement!==tidy)tidy.hidden=true;spot()}},{passive:true});addEventListener('resize',()=>moved&&spot());
 const home=b=>{b.mode='home';b.land=false;if(Math.abs(b.y-b.hy)>innerHeight){b.x=b.hx;b.y=b.hy;b.a=0;b.vx=b.vy=b.w=0}b.a=Math.atan2(Math.sin(b.a),Math.cos(b.a))};
-tidy.onclick=()=>{if(bodies.some(b=>b.stay&&lost(b)))pile();for(const b of bodies)if(b.shown&&b.mode!=='home'&&!b.stay)home(b);tidy.hidden=true;wake()};
+tidy.onclick=()=>{if(bodies.some(b=>b.stay&&lost(b)))pile();for(const b of bodies)if(b.shown&&b.mode!=='home'&&!b.stay&&!b.own)home(b);tidy.hidden=true;wake()};
 
 /* ---- for the demos ---- */
 const world=window.World={info,refresh,splashAt,

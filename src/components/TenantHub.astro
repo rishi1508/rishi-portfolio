@@ -1,0 +1,40 @@
+---
+/* TenantHub, small: the setup that works cuts the holes, a new client's parts drop in, and one check at the end finds the hole that is still empty. */
+/* Every part is drawn in a 100 x 100 box. piece: the bit that can be missing, in its own box [x, y, w, h]. */
+const circ = (x: number, y: number, q: number) => `M${x - q} ${y}a${q} ${q} 0 1 1 ${2 * q} 0a${q} ${q} 0 1 1 ${-2 * q} 0z`;
+const P = [
+  { id: 'key', name: 'Sign-in', c: 1, d: `${circ(29, 50, 25)}M44 41h49a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4v-9h-7v6a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4v-6h-16z`, more: '<circle cx="25" cy="50" r="9" class="thh"/>' },
+  { id: 'db', name: 'Database', c: 2, d: 'M14 24c0-9 16-14 36-14s36 5 36 14v52c0 9-16 14-36 14s-36-5-36-14z', more: '<ellipse cx="50" cy="24" rx="36" ry="13" fill="#ffffff38"/><path d="M17 47c4 7 17 11 33 11s29-4 33-11M17 65c4 7 17 11 33 11s29-4 33-11" class="thl"/>' },
+  { id: 'file', name: 'Files', c: 3, d: 'M7 44a6 6 0 0 1 6-6h74a6 6 0 0 1 6 6v40a7 7 0 0 1-7 7H14a7 7 0 0 1-7-7z', more: '<path d="M38 54h24" class="thl thd"/>',
+    box: [19, 8, 62, 52], pc: 1, pd: 'M19 14a6 6 0 0 1 6-6h15a6 6 0 0 1 4.500 2l5 5h25.500a6 6 0 0 1 6 6v39H19z', pmore: '<path d="M27 25h46" class="thl"/>' },
+  { id: 'mail', name: 'Emails', c: 1, d: 'M12 34h76a6 6 0 0 1 6 6v44a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V40a6 6 0 0 1 6-6z', more: '<path d="M10 39l40 27 40-27" class="thl"/>',
+    box: [20, 3, 60, 56], pc: 0, pd: 'M25 3h50a5 5 0 0 1 5 5v51H20V8a5 5 0 0 1 5-5z', pmore: '<path d="M31 14h26M31 24h38" class="thl thd"/>' },
+  { id: 'msg', name: 'Messages', c: 2, d: 'M18 14h64a12 12 0 0 1 12 12v34a12 12 0 0 1-12 12H48L31 88a3 3 0 0 1-5-2.300V72h-8A12 12 0 0 1 6 60V26a12 12 0 0 1 12-12z', more: '<path d="M24 35h52M24 51h32" class="thl thw"/>' },
+  { id: 'time', name: 'Timed jobs', c: 3, d: `${circ(50, 52, 38)}${circ(21, 21, 13)}${circ(79, 21, 13)}M22 76l12 9-7 9a5 5 0 0 1-8 0l-3-3a5 5 0 0 1 0-6zM66 85l12-9 6 9a5 5 0 0 1 0 6l-3 3a5 5 0 0 1-8 0z`, more: '<circle cx="50" cy="52" r="27" fill="#fff"/><path d="M50 36v17l11 8" class="thl thd"/>' },
+  { id: 'pin', name: 'Web address', c: 1, d: `M50 4a36 36 0 0 1 36 36c0 22-21 39-31.500 52a5.800 5.800 0 0 1-9 0C35 79 14 62 14 40A36 36 0 0 1 50 4z${circ(50, 40, 21)}`, whole: 'M50 4a36 36 0 0 1 36 36c0 22-21 39-31.500 52a5.800 5.800 0 0 1-9 0C35 79 14 62 14 40A36 36 0 0 1 50 4z',
+    box: [30, 20, 40, 40], pc: 0, pd: circ(50, 40, 20), pmore: '<path d="M41 35h18M41 45h12" class="thl thd"/>' },
+  { id: 'lock', name: 'Access', c: 2, d: 'M19 44h62a8 8 0 0 1 8 8v32a8 8 0 0 1-8 8H19a8 8 0 0 1-8-8V52a8 8 0 0 1 8-8z', more: '<path d="M50 61v13" class="thl thw"/>',
+    box: [23, 7, 54, 48], pc: 1, pd: 'M23 55V34a27 27 0 0 1 54 0v21H63V34a13 13 0 0 0-26 0v21z', pmore: '' },
+  { id: 'log', name: 'Logs', c: 3, d: 'M36 12a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6h15a7 7 0 0 1 7 7v68a7 7 0 0 1-7 7H21a7 7 0 0 1-7-7V19a7 7 0 0 1 7-7z', more: '<path d="M31 38h38M31 54h38M31 70h22" class="thl thd"/>' },
+] as any[];
+const thick = (d: string, c: number, more = '', r = '') => `<path d="${d}"${r} fill="var(--c${c}d)" transform="translate(0 4)"/><path d="${d}"${r} fill="var(--c${c})"/>${more}`;
+const hole = (p: any) => { const s = `<path d="${p.whole ?? p.d}"/>${p.pd && p.id !== 'pin' ? `<path d="${p.pd}"/>` : ''}`; return `<g class="rim">${s}</g><g class="cut">${s}</g><g clip-path="url(#th-c-${p.id})"><g class="floor">${s}</g></g>`; };
+const defs = P.map((p) => `<clipPath id="th-c-${p.id}"><path d="${p.whole ?? p.d}"/>${p.pd ? `<path d="${p.pd}"/>` : ''}</clipPath><g id="th-${p.id}">${thick(p.d, p.c, p.more, p.whole && ' fill-rule="evenodd"')}</g>${p.pd ? `<g id="th-p-${p.id}">${thick(p.pd, p.pc, p.pmore)}</g>` : ''}`).join('');
+const mini = P.map((p, i) => `<g transform="translate(${20 + (i % 3) * 54} ${12 + Math.floor(i / 3) * 44}) scale(.36)">${p.pd ? `<use href="#th-p-${p.id}"/>` : ''}<use href="#th-${p.id}"/></g>`).join('');
+const gone = (p: any) => `<path class="gone" d="${p.pd}"/>`;
+---
+<div class="th app-ui" data-th data-tight data-edge>
+<svg class="defs" width="0" height="0" aria-hidden="true"><defs set:html={defs} /></svg>
+<div class="th-tray"><p><b data-th-title>Acme’s setup</b><span data-th-count>9 empty places</span></p>
+<ul>{P.map((p) => <li data-p={p.id}><div class="th-hole"><svg viewBox="0 0 100 100" aria-hidden="true" set:html={hole(p) + (p.pd ? gone(p) : '')} />
+{p.pd && <i class="th-bit" data-loose data-snug data-weight="2" style={`left:${p.box[0]}%;top:${p.box[1]}%;width:${p.box[2]}%;height:${p.box[3]}%`}><svg viewBox={p.box.join(' ')} aria-hidden="true"><use href={`#th-p-${p.id}`} /></svg></i>}
+<i class="th-part" data-loose data-snug><svg viewBox="0 0 100 100" aria-hidden="true"><use href={`#th-${p.id}`} /></svg></i></div><span>{p.name}</span></li>)}</ul></div>
+<div class="th-side" data-th-side data-at="start">
+<div class="th-form"><div><b>Copy from</b><p class="th-src"><svg viewBox="0 0 184 148" aria-hidden="true" set:html={mini} /><span>A setup that works</span></p></div>
+<label class="needs-js"><b>New client</b><input data-th-name value="Acme" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"></label></div>
+<div class="th-said" role="status"><p class="th-big" data-th-big></p><p data-th-say>The setup that works cuts the shapes. The new client’s own parts drop into them.</p></div>
+<div class="th-cmp" data-th-cmp hidden><div class="th-pair" aria-hidden="true">{[0, 1].map((i) => <div><svg viewBox="0 0 100 100"><use data-th-u={i} /><path class="gone" data-th-gone={i} /><use data-th-f={i} /></svg><span>{i ? 'Acme' : 'Setup that works'}</span></div>)}</div>
+<ul data-th-rows></ul></div>
+<p class="no-js">The demo needs JavaScript. It builds the nine parts, finds one missing piece and repairs it.</p>
+<button type="button" class="needs-js" data-th-go data-edge>Build</button></div>
+</div>

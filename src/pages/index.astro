@@ -3,8 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import Course from '../components/Course.astro';
 import Builder from '../components/Builder.astro';
 import SlackBot from '../components/SlackBot.astro';
+import TenantHub from '../components/TenantHub.astro';
 import { polygon } from '../lib/course';
-import tenanthub from '../pictures/tenanthub.svg?raw';
 import seat from '../pictures/seat-bot.svg?raw';
 import audit from '../pictures/audithub.svg?raw';
 import agentry from '../pictures/agentrykit.svg?raw';
@@ -24,10 +24,10 @@ const work = [
     say: 'Ask it why something is broken. It takes the first look and suggests a likely cause in Slack, the company’s chat.',
     more: 'It looks at the live systems but is not allowed to change them. A person makes the change.',
     big: '121 colleagues', fig: 'have messaged it since July 2026.' },
-  { id: 'tenanthub', side: 'r', p: 'l', d: '.8 .58 0 1 h', n: '.07 .93 0 1 h', name: 'TenantHub', img: 'tenanthub.svg', date: 'Since November 2025', pic: tenanthub,
+  { id: 'tenanthub', side: 'r', p: 'l', d: '.8 .62 0 1 h', n: '.07 .93 0 1 h', name: 'TenantHub', img: 'tenanthub.svg', date: 'Since November 2025',
     say: 'Sets up the main parts a new client company needs, from one screen, then checks its own work.',
     big: 'About 30 minutes', fig: 'to build and check a new setup, down from about a week from start to finish.' },
-  { id: 'seat-bot', side: 'l', p: 'l', d: '.58 .42 0 1 h', n: '.93 .93 0 1', name: 'Claude seat bot', img: 'seat-bot-216.webp', date: 'April to November 2026', pic: seat,
+  { id: 'seat-bot', side: 'l', p: 'l', d: '.62 .42 0 1 h', n: '.93 .93 0 1', name: 'Claude seat bot', img: 'seat-bot-216.webp', date: 'April to November 2026', pic: seat,
     say: 'Let colleagues take turns with a shared number of Claude licences, called seats. When one turn ended, the next one started by itself.',
     big: '97%', fig: 'of about 11,000 bookings were assigned by the bot.' },
   { id: 'audithub', side: 'r', p: 'r', d: '.42 .5 0 1', n: '.93 .07 0 1 h', name: 'AuditHub', img: 'audithub.svg', date: 'September 2026', pic: audit,
@@ -64,6 +64,7 @@ const work = [
 <div class={w.side === 'r' ? 'R' : 'L'}><h3 class="big" id={`h-${w.id}`} data-tight><img data-loose src={icon + w.img} alt="" width="84" height="84" loading="lazy">{w.name}</h3><p class="date">{w.date}</p><p class="say">{w.say}</p>{w.more && <p>{w.more}</p>}<p class="fig">{w.big && <b>{w.big}</b>} {w.fig}</p></div>
 {w.id === 'tarkash' && <figure class="L"><Builder /></figure>}
 {w.id === 'devops-bot' && <figure class="R"><SlackBot part="chat" /></figure>}
+{w.id === 'tenanthub' && <figure class="L"><TenantHub /><figcaption>Illustration, invented data, sped up</figcaption></figure>}
 {w.pic && <figure class={w.side === 'r' ? 'L' : 'R'} data-tight="grab" data-edge><Fragment set:html={w.pic} /><figcaption>Illustration, invented data</figcaption></figure>}</div></section>
 {w.id === 'devops-bot' && <section class="pr live" data-tone="work" aria-label="The live system the bot looks at"><Course d=".42 .8 0 1 h" n=".93 .07 0 1 h" /><div class="g" style="--c:80%"><div class="L"><SlackBot part="system" /></div></div></section>}</>))}
 

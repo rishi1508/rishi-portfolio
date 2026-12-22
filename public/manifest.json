@@ -4,8 +4,8 @@
   "description": "Rishi Mishra builds AI agents and internal tools at WonderLend Hubs, and works with the teams using them until they actually help.",
   "start_url": "/rishi-portfolio/",
   "display": "browser",
-  "background_color": "#E8EEF6",
-  "theme_color": "#13254A",
+  "background_color": "#DCE9E6",
+  "theme_color": "#0A2E38",
   "icons": [
     { "src": "/rishi-portfolio/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
   ]

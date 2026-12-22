@@ -1,17 +1,22 @@
 # Rishi Mishra
 
-> Forward Deployed Engineer, Agentic Initiatives at WonderLend Hubs, based in Jaipur, India. Builds AI agents and internal tools, then stays with the teams using them until they actually help. Every figure below is measured.
+> Forward Deployed Engineer, Agentic Initiatives at WonderLend Hubs, based in Jaipur, India. Builds AI agents and internal tools, then stays with the teams using them until they actually help. Every figure about his work has a source.
 
-## Work, oldest first
+## At work, oldest first
 
-- Aug to Sep 2025, Changelog validator: type and query validation with error previews in the deployment changelog tool. Malformed changelogs went from 10 to 15 a month to under 1.
-- Nov 2025, Java Lambda automation: extended deployment automation to Java Lambdas, with a Maven CI pipeline and importing existing functions into Terraform state.
-- Nov 2025 to May 2026, TenantHub: one-click tenant setup, validator and decommissioner across 17 AWS service modules. About 30 minutes to build and check a new tenant setup, down from about a week from start to finish. Support for production finished in April 2026, and the first production setup was in May 2026.
-- Apr to Nov 2026, Claude seat bot: a Slack bot with scheduling, queuing and priority-based assignment. About 11,000 bookings from April to November 2026, 97% assigned by the bot.
-- May to Jun 2026, DevOps Bot: an always-on AI assistant in Slack with read-only infrastructure access, role-based access and an audit trail. About 1,500 alarms a month sent to it for a first look; 8,817 since July 2026. 121 colleagues have messaged it since July 2026. A person makes every fix.
-- Sep 2026, AuditHub: an AI-assisted portal for security questionnaires, behind SSO, with AI drafting, review and a knowledge base. Answers start from a draft built on past approved answers, and a person reviews them.
-- Sep to Oct 2026, shared agent framework: an agent is a configuration file, not code. A core with no third-party dependencies.
-- Nov 2026 onward, Forward Deployed Engineer in the Founder's Office.
+- Aug to Sep 2025, Changelog validator: checks deployment changelogs inside the tool developers already used. Malformed ones went from 10 to 15 a month to under 1.
+- Nov 2025, Java Lambda automation: deployment automation only understood Python. Now Java services deploy through the same path as everything else.
+- Nov 2025 to May 2026, TenantHub: when the company signs a new client, it builds that client's own copy of the product in the cloud, from one screen, then checks its own work. About 30 minutes to build and check a new tenant setup, down from about a week from start to finish.
+- Apr to Nov 2026, Claude seat bot: a Slack bot that let colleagues book a turn with a Claude licence, queued them when every licence was busy, and reassigned the licence when a turn ended. 97% of about 11,000 bookings from April to November 2026 were assigned by the bot.
+- May to Jun 2026, DevOps Bot: an assistant in Slack that takes the first look at an alarm. It can read what it needs and write to Jira within narrow limits. It is not allowed to change the infrastructure. It gets about 1,500 alarms a month for a first look, and 121 colleagues have messaged it since July 2026.
+- Sep 2026, AuditHub: for the security questionnaires clients send. Answers start from a draft built on past approved answers, and a person reviews them.
+- Sep 2026 onward, Tarkash: the company's own place for AI agents. A colleague describes the assistant they need in plain words. Before it is published for others, it passes a security review and a person's approval. Designed and led by Rishi, built with colleagues and a team of AI coding agents.
+
+## His own projects
+
+- Earlier, Land registry on Ethereum: register parcels, verify ownership and transfer property through smart contracts. https://github.com/rishi1508/land-registry-blockchain
+- 2026, Vyaam: one app for your workouts, your food and your gym, on Android, iPhone and the web. His own product, separate from his job. https://vyaam.in
+- Private, used at home, Centient: a money tracker that fills itself in from payment alerts. Android app.
 
 ## Recognition, oldest first
 
@@ -19,9 +24,13 @@
 - Jul 2026: 3rd place, Google Build with AI: Code for Communities, among 7,000+ teams. Certificate: https://certificate.hack2skill.com/verify/2026CFC-W00041
 - Sep 2026: AI Bodh session, presented to 125+ colleagues.
 
+## Career
+
+At WonderLend Hubs since June 2025. Associate DevOps Engineer until October 2026, Forward Deployed Engineer since November 2026.
+
 ## Skills
 
-AWS (Lambda, ECS, EC2, RDS, API Gateway, Cognito, DynamoDB, SQS, SNS, Route 53, IAM, CloudWatch), Terraform, Python, GitLab CI, Docker, Linux. Claude API, tool use and permissioned agents, Slack integrations, evaluation and cost measurement.
+AWS, Terraform, Python, GitLab CI, Docker, Linux. Claude API, tool use, permissioned agents, Slack integrations, evaluation and cost measurement.
 
 ## Education
 

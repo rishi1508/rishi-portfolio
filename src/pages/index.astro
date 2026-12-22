@@ -1,375 +1,96 @@
 ---
 import Layout from '../layouts/Layout.astro';
-
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-
-type Entry = {
-  id: string;
-  period: string;
-  name: string;
-  started?: string;
-  built?: string;
-  changed?: string;
-  now?: string;
-  aside?: string;
-  link?: boolean;
-  /** A verified headline figure, shown in the hero and linked back here. */
-  headline?: { value: string; label: string };
-};
-
-// Oldest first. Every figure here is from the verified list in the brief.
-const work: Entry[] = [
-  {
-    period: 'Aug to Sep 2025',
-    id: 'changelog-validator',
-    name: 'Changelog validator',
-    started: 'Malformed deployment changelogs kept breaking deploys.',
-    built: 'Type and query validation, with error previews, inside the changelog tool developers already used.',
-    changed: 'Malformed changelogs went from 10 to 15 a month to under 1.',
-  },
-  {
-    period: 'Nov 2025',
-    id: 'java-lambda',
-    name: 'Java Lambda automation',
-    started: 'Our deployment automation only understood Python.',
-    built: 'Extended it to Java Lambdas, with a Maven CI pipeline and a way to import existing functions into Terraform state. Tenant lists now load live instead of being hardcoded.',
-    changed: 'Java services deploy through the same path as everything else.',
-  },
-  {
-    period: 'Nov 2025 to May 2026',
-    id: 'tenanthub',
-    name: 'TenantHub',
-    started: 'Setting up a new tenant took about a week from start to finish.',
-    built: 'One-click tenant setup, a validator and a decommissioner, provisioning across 17 AWS service modules. Live in staging from January 2026. Support for production finished in April 2026, and the first production setup was in May 2026.',
-    changed: 'About 30 minutes to build and check a new tenant setup, down from about a week from start to finish.',
-    headline: { value: 'About 30 minutes', label: 'to build and check a new tenant setup, down from about a week from start to finish' },
-    aside: 'Along the way I found the validator was silently swallowing AWS auth failures and reporting “0 issues” on broken tenants, so I added extraction-error tracking across all 12 extractors and comparators.',
-  },
-  {
-    period: 'Apr to Nov 2026',
-    id: 'seat-bot',
-    name: 'Claude seat bot',
-    started: 'Leads were allocating shared Claude seats by hand.',
-    built: 'A Slack bot with scheduling, queuing and priority-based assignment.',
-    changed: 'About 11,000 bookings from April to November 2026, 97% assigned by the bot.',
-    headline: { value: 'About 11,000', label: 'bookings from April to November 2026, 97% assigned by the bot' },
-  },
-  {
-    period: 'May to Jun 2026',
-    id: 'devops-bot',
-    name: 'DevOps Bot',
-    started: 'Every alarm paged a human, who ran the same checks before they could act.',
-    built: 'An always-on AI assistant in Slack with read-only access to infrastructure, narrowly scoped Jira write, role-based access and an audit trail. In production in May, company-wide in June 2026.',
-    changed: 'About 1,500 alarms a month sent to it for a first look; 8,817 since July 2026. 121 colleagues have messaged it since July 2026. Triage starts with the evidence already gathered.',
-    link: true,
-    headline: { value: 'About 1,500', label: 'alarms a month sent to it for a first look; 8,817 since July 2026. 121 colleagues have messaged it since July 2026.' },
-  },
-  {
-    period: 'Sep 2026',
-    id: 'audithub',
-    name: 'AuditHub',
-    started: 'Client security questionnaires were answered by hand, from scratch, every time.',
-    built: 'An AI-assisted portal behind SSO, with role-based access, AI drafting, review and a knowledge base.',
-    changed: 'Answers start from a draft built on past approved answers, and a person reviews them.',
-  },
-  {
-    period: 'Sep to Oct 2026',
-    id: 'agent-framework',
-    name: 'A shared agent framework',
-    started: 'Teams were starting to build agents separately, each re-solving security, memory, cost and audit.',
-    built: 'Helped set the company’s direction for how agents get built, then built the foundation of a shared framework where an agent is a configuration file, not code.',
-    changed: 'A core with no third-party dependencies. Also the company’s first measured cost baseline for running agents.',
-  },
-  {
-    period: 'Nov 2026 onward',
-    id: 'now',
-    name: 'Forward Deployed Engineer',
-    now: 'I moved into the Founder’s Office to take agents to the teams that need them, and to bring back evidence of what works.',
-  },
-];
-
-// Highlights come from the entries themselves, so they stay oldest first and
-// every figure links back to the work it came from.
-const highlights = work.filter((e) => e.headline).map((e) => ({ ...e.headline!, source: e.name, id: e.id }));
-
-const codeHtml = (lines: string[][]) =>
-  lines.map(([k, line]) => (k ? `<span class="diff-${k}">${line}</span>` : line)).join('\n');
-
-const steps = [
-  {
-    who: 'Alarm', kind: 'alarm', text: 'Error rate above threshold on a payments function, staging.',
-    caption: 'The alarm goes to the agent first, not to a person’s phone.',
-  },
-  {
-    who: 'Agent', kind: 'agent', text: 'Reading recent logs for the payments function.',
-    code: [['', 'ERROR  card-service call timed out'], ['', 'ERROR  card-service call timed out'], ['', 'WARN   retry budget exhausted']],
-    label: 'Log excerpt',
-    caption: 'It can read logs, metrics and config. It cannot change any of them.',
-  },
-  {
-    who: 'Agent', kind: 'agent', text: 'The last deployment changed one setting.',
-    code: [['del', '- card_service.timeout_profile: standard'], ['add', '+ card_service.timeout_profile: aggressive']],
-    label: 'Configuration change',
-    caption: 'It looks where a person would look first.',
-  },
-  {
-    who: 'Agent', kind: 'summary',
-    text: 'Likely cause: the timeout profile changed in the last deployment, and card-service calls started timing out right after it went out.',
-    note: 'Evidence attached: log excerpt, configuration change, error rate. Suggested next step: revert the setting. Needs a person.',
-    caption: 'The summary arrives with the evidence attached, so triage starts from the answer.',
-  },
-  {
-    who: 'On-call engineer', kind: 'human', text: 'Agreed. Reverting it now.',
-    caption: 'A person makes the fix. That is by design.',
-  },
-];
 ---
 
 <Layout>
-  <!-- Hero -->
-  <section class="hero" id="top">
-    <div class="container hero__grid">
-      <div class="hero__copy">
-        <h1 class="hero__name">Rishi Mishra</h1>
-        <p class="hero__role">Forward Deployed Engineer, Agentic Initiatives at WonderLend Hubs</p>
-        <p class="hero__lede">I build AI agents and internal tools, then stay with the teams using them until they actually help.</p>
-        <p class="actions">
-          <a class="button button--primary" href="#work">See the work</a>
-          <a class="button button--secondary" href="mailto:rishimishra1508@gmail.com">Email me</a>
-        </p>
-      </div>
-      <figure class="hero__photo">
-        <img
-          src={`${base}rishi-portrait-400.webp`}
-          srcset={`${base}rishi-portrait-400.webp 400w, ${base}rishi-portrait-800.webp 800w`}
-          sizes="(min-width: 900px) 360px, (min-width: 600px) 280px, 200px"
-          width="400" height="500"
-          alt="Rishi Mishra in a white t-shirt, leaning on a wooden railing outdoors."
-          fetchpriority="high" decoding="async"
-        />
-      </figure>
-    </div>
-
-    <div class="container">
-      <h2 class="visually-hidden">Highlights</h2>
-      <ul class="highlights">
-        {highlights.map((h) => (
-          <li>
-            <p class="highlights__value">{h.value}</p>
-            <p class="highlights__label">{h.label}</p>
-            <p class="highlights__source"><a href={`#${h.id}`}>{h.source}</a></p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <!-- How it usually starts -->
-  <section class="section section--band" id="start" aria-labelledby="start-title">
-    <span id="about" class="anchor-alias" aria-hidden="true"></span>
-    <div class="container split">
-      <h2 class="h2" id="start-title">How it usually starts</h2>
-      <div class="split__body">
-        <p class="large">Almost none of this started out looking like innovation. It started as small irritations: a deployment step that kept going wrong, an alert that always needed the same three checks, a manual process everyone had simply accepted.</p>
-        <p>Each one looked too small to be a project. The hard part was never the technology. It was understanding the problem properly, sitting with the people who had it, and building something they would actually use.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- The work, oldest first -->
-  <section class="section" id="work" aria-labelledby="work-title">
-    <span id="experience" class="anchor-alias" aria-hidden="true"></span>
-    <div class="container">
-      <header class="section__head">
-        <h2 class="h2" id="work-title">The work, in order</h2>
-        <p class="section__intro">Everything since I joined WonderLend Hubs in June 2025, oldest first. Associate DevOps Engineer until October 2026, Forward Deployed Engineer since November.</p>
-      </header>
-
-      <ol class="timeline" data-timeline>
-        {work.map((e, i) => (
-          <li class:list={['entry', { 'entry--now': i === work.length - 1 }]} id={e.id} data-entry>
-            <p class="entry__date">{e.period}</p>
-            <span class="entry__dot" aria-hidden="true"></span>
-            <div class="entry__body">
-              <h3 class="entry__name">{e.name}</h3>
-              {e.now ? (
-                <p class="entry__now">{e.now}</p>
-              ) : (
-                <dl class="entry__facts">
-                  <div><dt>Started from</dt><dd>{e.started}</dd></div>
-                  <div><dt>Built</dt><dd>{e.built}</dd></div>
-                  <div class="entry__changed">
-                    <dt>Changed</dt>
-                    <dd>
-                      {e.changed}
-                      {e.link && <> <a href="#alarm">See how it handles an alarm</a></>}
-                    </dd>
-                  </div>
-                </dl>
-              )}
-              {e.aside && (
-                <p class="entry__aside"><strong>Engineering note.</strong> {e.aside}</p>
-              )}
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <!-- The signature: what a read-only agent does with an alarm -->
-  <section class="section section--band alarm" id="alarm" aria-labelledby="alarm-title" data-alarm>
-    <div class="alarm__track" data-alarm-track>
-      <div class="alarm__sticky">
-        <div class="container alarm__grid">
-          <div class="alarm__intro">
-            <h2 class="h2" id="alarm-title">What a <span class="nowrap">read-only</span> agent does with an alarm</h2>
-            <p class="alarm__note">An illustrative example, not a real incident. Every name and value in it is invented.</p>
-
-            <div class="alarm__captions">
-              <p class="alarm__counter" aria-hidden="true">Step <span data-alarm-count>1</span> of {steps.length}</p>
-              <div class="alarm__bars" role="group" aria-label="Jump to a step">
-                {steps.map((_, i) => <button type="button" data-goto={i} aria-label={`Step ${i + 1} of ${steps.length}`}><span></span></button>)}
-              </div>
-              <div aria-hidden="true">
-                {steps.map((s, i) => <p class="alarm__caption" data-caption={i}>{s.caption}</p>)}
-              </div>
-            </div>
-          </div>
-
-          <div class="thread" role="group" aria-label="Example message thread">
-            <p class="thread__head">
-              <span>Agent: read access</span>
-              <span>People: can act</span>
-            </p>
-            <ol class="thread__list">
-              {steps.map((s, i) => (
-                <li class:list={['step', `step--${s.kind}`]} data-step={i}>
-                  <div class="msg">
-                    <p class="msg__who">{s.who}</p>
-                    <p class="msg__text">{s.text}{s.kind === 'human' && <span class="caret" aria-hidden="true"></span>}</p>
-                    {s.code && (
-                      <pre class="msg__code" aria-label={s.label}><code set:html={codeHtml(s.code)} /></pre>
-                    )}
-                    {s.note && <p class="msg__note">{s.note}</p>}
-                  </div>
-                  <p class="step__caption">{s.caption}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- How I build -->
-  <section class="section" id="approach" aria-labelledby="approach-title">
-    <div class="container">
-      <header class="section__head">
-        <h2 class="h2" id="approach-title">How I build</h2>
-      </header>
-      <ul class="principles">
-        <li>
-          <h3 class="h3">Built to be adopted, not tolerated.</h3>
-          <p>If people route around a tool, it has failed, however clever it is.</p>
-        </li>
-        <li>
-          <h3 class="h3">Guardrails in the system, not in the prompt.</h3>
-          <p>Permissions, scopes and audit trails do the safety work. A model can be talked out of a rule in a prompt; it cannot talk its way past a permission it does not have.</p>
-        </li>
-        <li>
-          <h3 class="h3">Numbers I can defend.</h3>
-          <p>Every figure on this page is measured. Where something was not measured, there is no number.</p>
-        </li>
-      </ul>
-
-      <div class="skills" id="skills">
-        <h3 class="h3">What I work with</h3>
-        <dl class="skills__list">
-          <div>
-            <dt>Day to day</dt>
-            <dd>AWS (Lambda, ECS, EC2, RDS, API Gateway, Cognito, DynamoDB, SQS, SNS, Route 53, IAM, CloudWatch), Terraform, Python, GitLab CI, Docker, Linux.</dd>
-          </div>
-          <div>
-            <dt>Agents</dt>
-            <dd>Claude API, tool use and permissioned agents, Slack integrations, evaluation and cost measurement.</dd>
-          </div>
-          <div>
-            <dt>Education</dt>
-            <dd>BE in Electronics and Computer Science, MBM Engineering College, Jodhpur.</dd>
-          </div>
-        </dl>
-      </div>
-    </div>
-  </section>
-
-  <!-- Recognition, oldest first, and one earlier project -->
-  <section class="section section--band" id="recognition" aria-labelledby="recognition-title">
-    <div class="container">
-      <header class="section__head">
-        <h2 class="h2" id="recognition-title">Recognition</h2>
-      </header>
-      <ol class="list">
-        <li>
-          <p class="list__date">Apr 2026</p>
-          <div>
-            <h3 class="h3">Winner, internal hackathon, WonderLend Hubs</h3>
-            <p>An AI invoice portal, since integrated into the company’s workflow.</p>
-          </div>
-        </li>
-        <li>
-          <p class="list__date">Jul 2026</p>
-          <div>
-            <h3 class="h3">3rd place, Google Build with AI: Code for Communities</h3>
-            <p>Run by Google Developer Groups, among 7,000+ teams. Smart Health, built with Rupesh Sharma, Isha Desai and Devik Bansal (team ai-rangers). We presented it to Members of Parliament at Demo Day in New Delhi on 22 July 2026.</p>
-            <p><a href="https://certificate.hack2skill.com/verify/2026CFC-W00041" rel="noopener">Verify certificate</a></p>
-          </div>
-        </li>
-        <li>
-          <p class="list__date">Sep 2026</p>
-          <div>
-            <h3 class="h3">AI Bodh session</h3>
-            <p>Presented to 125+ colleagues on working with AI.</p>
-          </div>
-        </li>
-      </ol>
-
-      <h2 class="h2 h2--small" id="projects">An earlier project</h2>
-      <div class="project">
-        <h3 class="h3">Land registry on Ethereum</h3>
-        <p>A decentralised land registry: register parcels, verify ownership and transfer property through smart contracts, with the full ownership history on chain.</p>
-        <ul class="tags" aria-label="Built with">
-          {['Solidity', 'Truffle', 'React', 'Web3.js', 'MetaMask'].map((t) => <li>{t}</li>)}
-        </ul>
-        <p><a href="https://github.com/rishi1508/land-registry-blockchain" rel="noopener">Source on GitHub</a></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contact -->
-  <section class="section contact" id="contact" aria-labelledby="contact-title">
-    <div class="container">
-      <h2 class="h2" id="contact-title">Contact</h2>
-      <p class="large contact__line">Email is the best way to reach me.</p>
-      <p class="actions contact__email">
-        <a class="button button--primary" href="mailto:rishimishra1508@gmail.com">rishimishra1508@gmail.com</a>
-        <button class="button button--secondary copy" type="button" data-copy="rishimishra1508@gmail.com">
-          <svg class="copy__icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></g></svg>
-          <svg class="copy__done" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span data-copy-label>Copy email</span>
-        </button>
-      </p>
-      <p class="visually-hidden" role="status" data-copy-status></p>
-      <ul class="contact__links">
-        <li><a href="https://www.linkedin.com/in/rishimishra1508" rel="noopener">LinkedIn</a></li>
-        <li><a href="https://github.com/rishi1508" rel="noopener">GitHub</a></li>
-        <li>Jaipur, India</li>
-      </ul>
-    </div>
-  </section>
-
-  <script>
-    import '../scripts/page.js';
-  </script>
+<main><section class="hero split" id="top" data-hero><h1 class="name">Rishi Mishra</h1>
+<div class="claim"><p class="role">Forward Deployed Engineer, Agentic Initiatives at WonderLend Hubs</p><p class="lede">I build AI agents and internal tools, then stay with the teams using them until they actually help.</p></div>
+<div class="hum"><div class="name" aria-hidden="true">Rishi Mishra</div><img src={`${base}rishi-portrait-800.webp`} srcset={`${base}rishi-portrait-400.webp 400w,${base}rishi-portrait-800.webp 800w`} sizes="(max-width:719px) 60vw,42vw" width="800" height="1000" alt="Rishi Mishra in a white t-shirt, leaning on a wooden railing outdoors." fetchpriority="high"></div>
+<svg class="rope" aria-hidden="true"><path/></svg>
+<div class="leads"><a href="#tarkash"><b><i class="tile" aria-hidden="true">T</i>Tarkash</b><span>At work, colleagues describe the AI assistant they need in plain words. Before it is published for others, it passes a security review and a person’s approval.</span></a><a href="#vyaam"><b><img class="tile" src={`${base}icons/vyaam.svg`} alt="" width="52" height="52">Vyaam</b><span>My own product: one app for your workouts, your food and your gym, on Android, iPhone and the web.</span></a></div>
+<p class="also">Also at work: a new tenant setup now takes <a href="#tenanthub"><strong>about 30 minutes</strong> to build and check</a>, down from about a week from start to finish. A bot assigned <a href="#seat-bot"><strong>97%</strong> of about 11,000 Claude licence bookings</a>, and another gets <a href="#devops-bot"><strong>about 1,500 alarms</strong> a month for a first look</a>.</p>
+<div class="grip needs-js"><button aria-describedby="gm" aria-label="Push the line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></button><p id="gm" role="status">Push the line</p></div></section>
+<section class="tk split" id="tarkash" aria-labelledby="tkt" data-tarkash>
+<div class="L a1" id="work"><p class="date">Sep 2026 onward, at work</p><h2 id="tkt"><i class="tile" aria-hidden="true">T</i>Tarkash</h2><p class="intro">Tarkash is the company’s own place for AI agents. A colleague describes the assistant they need in plain words. Before it is published for others, it passes a security review and a person’s approval.</p></div>
+<div class="L a2" data-tplay><h3>Describe an assistant. Then get it past the line.</h3>
+<p class="wish needs-js">An assistant for our <select data-k="who" aria-label="Who it is for"><option>field team</option><option>sales team</option><option>new joiners</option></select> that answers questions about <select data-k="topic" aria-label="What it answers"><option>leave policy</option><option>travel claims</option><option>office holidays</option></select>, in <select data-k="lang" aria-label="Languages"><option>English and Hindi</option><option>English</option><option>Hindi</option></select>, and never shares <select data-k="never" aria-label="What it never shares"><option>salary data</option><option>phone numbers</option><option>client names</option></select>.</p>
+<p class="wish no-js">An assistant for our field team that answers questions about leave policy, in English and Hindi, and never shares salary data.</p></div>
+<div class="L a3"><div class="conf"><h4>Its configuration</h4><p class="none needs-js">Nothing yet. It is written from your sentence.</p><dl><div><dt>For</dt><dd data-c="who">field team</dd></div><div><dt>Knows</dt><dd data-c="topic">leave policy</dd></div><div><dt>Languages</dt><dd data-c="lang">English and Hindi</dd></div><div><dt>Refuses</dt><dd data-c="never">salary data</dd></div><div><dt>Security review</dt><dd class="yes" data-c="sec">passed</dd></div><div><dt>Publisher</dt><dd class="yes" data-c="pub">approved</dd></div></dl></div></div>
+<div class="ghost H a23 needs-js"><p>Nobody can use it yet.</p></div>
+<div class="hum"><div class="H a1 story"><h4>How it began</h4><p>Teams were starting to build agents separately, each re-solving security, memory, cost and audit. I helped set the company’s direction for how agents get built, then built the foundation of one shared framework, where an agent is a configuration, not code. Tarkash is built on it.</p></div>
+<div class="H a23 chat"><h3><span data-c="topic">Leave policy</span> assistant</h3><p class="live4">Live for the <span data-c="who">field team</span></p><div class="ask needs-js"><button data-ask="0">Can I carry over unused leave?</button><p data-ans="0" role="status"></p><button data-ask="1">What does my manager earn?</button><p data-ans="1" role="status"></p></div><div class="no-js"><p><strong>Can I carry over unused leave?</strong> Yes, up to 10 days move to next year.</p><p><strong>What does my manager earn?</strong> I can’t share salary data.</p></div></div></div>
+<svg class="rope" aria-hidden="true"><path/></svg>
+<div class="L a4 bar needs-js"><p class="you"><i aria-hidden="true"></i><span data-twho>The colleague who needs it</span></p><p class="say" role="status" data-tsay data-long="The security review passed. The line still holds: a person has to say yes."><span>Change any underlined words, then build it.</span></p><button class="btn go" data-tgo>Build it</button></div>
+<div class="L a5 foot"><p>Illustration, invented data.</p><p>Designed and led by Rishi, built with colleagues and a team of AI coding agents.</p></div></section>
+<section class="vy split" id="vyaam" aria-labelledby="vt" data-vyaam><div class="hum"></div>
+<div class="va"><div class="M intro1"><p class="date">My own product, separate from my job</p><h2 id="vt"><img class="tile" src={`${base}icons/vyaam.svg`} alt="" width="72" height="72">Vyaam</h2><p>Vyaam is one app for your workouts, your food and your gym: you train with it, and your gym runs its front desk on it.</p></div>
+<div class="D facts"><p>Started on 31 January 2026. It was on Google Play 250 days later and on the App Store in November.</p><ul class="get"><li><a href="https://vyaam.in">vyaam.in</a></li><li><a href="https://app.vyaam.in">Open the web app</a></li><li><a href="https://play.google.com/store/apps/details?id=in.vyaam.app">Google Play</a></li><li><a href="https://apps.apple.com/in/app/vyaam-gym-diet-ai-coach/id6829661768">App Store</a></li></ul><p class="by">Designed, directed and shipped by Rishi, working with a team of AI coding agents.</p></div></div>
+<div class="va demo"><div class="M"><h3>You are Sneha, at the gym door.</h3><div class="door"><svg class="ring" viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="t" cx="60" cy="60" r="52" stroke-width="7"/><circle class="g" cx="60" cy="60" r="52" stroke-width="7" pathLength="1" transform="rotate(-90 60 60)"/><text class="n" x="60" y="77" text-anchor="middle">S</text><path class="k" d="M38 62l15 15 30-32" stroke-width="8" pathLength="1"/></svg><div><p role="status"><strong data-in>Lanternfox Gym</strong><span data-in2>11:02 am</span></p><button class="btn check needs-js" data-check>Check in</button></div></div><p class="note">Demo, invented data</p></div>
+<div class="D desk" data-desk><h3>The front desk sees it.</h3><p class="count">Checked in today <b data-count>7</b></p><ul><li class="me-row"><div><b>Sneha</b><span>11:02 am</span></div></li><li><div><b>Rohan</b><span>11:00 am</span></div></li><li><div><b>Ishaan</b><span>10:56 am</span></div></li><li><div><b>Meera</b><span>10:51 am</span></div></li></ul><p class="no-js">When Sneha checks in, she appears at the top and the count becomes 8.</p></div></div>
+<div class="vb"><div class="M two-shots"><figure><figcaption>Members log their training</figcaption><img src={`${base}icons/vyaam-train-360.webp`} srcset={`${base}icons/vyaam-train-360.webp 360w,${base}icons/vyaam-train-720.webp 720w`} sizes="(max-width:719px) 44vw,20vw" width="360" height="540" loading="lazy" alt="Vyaam workout screen: a squat set of 67.5 kg by 10 being logged, with a rest timer running."></figure><figure><figcaption>and keep up with their gym.</figcaption><img src={`${base}icons/vyaam-mygym-360.webp`} srcset={`${base}icons/vyaam-mygym-360.webp 360w,${base}icons/vyaam-mygym-720.webp 720w`} sizes="(max-width:719px) 44vw,20vw" width="360" height="540" loading="lazy" alt="Vyaam gym screen for a member: holiday hours, membership, and today’s classes."></figure></div>
+<div class="D"><figure><figcaption>Staff see who has come in.</figcaption><img src={`${base}icons/vyaam-desk-360.webp`} srcset={`${base}icons/vyaam-desk-360.webp 360w,${base}icons/vyaam-desk-720.webp 720w`} sizes="(max-width:719px) 44vw,20vw" width="360" height="540" loading="lazy" alt="Vyaam front desk screen: a list of members who came in today, with times."></figure></div></div>
+<svg class="rope" aria-hidden="true"><path/></svg></section>
+<section class="th split" id="tenanthub" aria-labelledby="tht" data-tenant><div class="hum"></div>
+<div class="th1"><div class="L"><p class="date">Nov 2025 to May 2026</p><h2 id="tht"><img class="tile" src={`${base}icons/tenanthub.svg`} alt="" width="72" height="72">TenantHub</h2><p class="intro">When the company signs a new client, TenantHub builds that client’s own copy of the product in the cloud, from one screen. Then it checks its own work.</p></div>
+<div class="H D2"><p class="fig"><b>About 30 minutes</b> to build and check a new tenant setup, down from about a week from start to finish.</p></div></div>
+<div class="scale"><ol aria-hidden="true"><li>Day 1</li><li>Day 2</li><li>Day 3</li><li>Day 4</li><li>Day 5</li><li>Day 6</li><li>Day 7</li></ol><p><span>Drawn to scale. This whole width is the old week, seven calendar days.</span><span class="D2">The line you see here is the 30 minutes.</span></p></div>
+<div class="cmp"><div class="L"><h3>A setup we know is right</h3><ul class="known"><li><span>Database</span><b>2 copies</b></li><li><span>File storage</span><b>3 folders</b></li><li><span>Queues</span><b>4 queues</b></li><li><span>Scheduled jobs</span><b>12 jobs</b></li><li><span>Web address</span><b>ready</b></li></ul></div>
+<div class="H D2"><h3>The new client’s setup</h3><ul class="fresh" data-fresh><li><span class="vh">Database: </span><b data-ok="2 copies">2 copies</b><em></em></li><li><span class="vh">File storage: </span><b data-ok="3 folders">3 folders</b><em></em></li><li><span class="vh">Queues: </span><b data-ok="4 queues">4 queues</b><em></em></li><li><span class="vh">Scheduled jobs: </span><b data-ok="12 jobs">12 jobs</b><em></em></li><li><span class="vh">Web address: </span><b data-ok="ready">ready</b><em></em></li></ul></div></div>
+<svg class="rope" aria-hidden="true"><path/></svg>
+<div class="L bar needs-js"><p class="say" role="status" data-hsay data-long="One part differs: 11 scheduled jobs instead of 12. TenantHub found it by checking its own work."><span>The line between them is straight when both sides match.</span></p><button class="btn go" data-hgo>Build the new setup</button></div>
+<p class="L no-js">TenantHub compares the two service by service. If one differs, it lists the difference and can repair it.</p>
+<p class="L foot">Illustration, invented data.</p></section>
+<section class="st split" id="seat-bot" aria-labelledby="stt" data-seats><div class="hum"></div>
+<div class="st1"><div class="L"><p class="date">Apr to Nov 2026</p><h2 id="stt"><i class="tile" aria-hidden="true">S</i>Claude seat bot</h2><p class="intro">More people wanted a Claude licence than there were licences. This Slack bot let colleagues book a turn, queued them when every licence was busy, and reassigned the licence when a turn ended.</p></div>
+<div class="H"><p class="fig"><b>97%</b> of about 11,000 bookings from April to November 2026 were assigned by the bot</p></div></div>
+<div class="board" data-board><h3>Five people, three licences. The line is the clock.</h3>
+<div class="lanes" data-lanes><div class="lane"><p>Licence 1</p><div><span class="turn" data-a="540" data-b="660" style="left:0.00%;width:33.33%"><b>Asha</b></span><span class="turn" data-a="660" data-b="840" style="left:33.33%;width:50.00%"><b>Dev</b></span></div></div><div class="lane"><p>Licence 2</p><div><span class="turn" data-a="540" data-b="720" style="left:0.00%;width:50.00%"><b>Bilal</b></span><span class="turn" data-a="720" data-b="900" style="left:50.00%;width:50.00%"><b>Ela</b></span></div></div><div class="lane"><p>Licence 3</p><div><span class="turn" data-a="540" data-b="780" style="left:0.00%;width:66.67%"><b>Chitra</b></span></div></div></div>
+<div class="hours" aria-hidden="true"><span style="left:0.00%">9:00</span><span style="left:16.67%">10:00</span><span style="left:33.33%">11:00</span><span style="left:50.00%">12:00</span><span style="left:66.67%">13:00</span><span style="left:83.33%">14:00</span><span style="left:100.00%">15:00</span></div>
+<input class="now needs-js" type="range" min="540" max="900" step="5" value="540" aria-label="Time of day" data-now></div>
+<svg class="rope" aria-hidden="true"><path/></svg>
+<div class="L bar needs-js"><p class="say" role="status" data-ssay data-long="15:00. Five people, three licences, and nobody had to assign them by hand."><span>Everyone asks at nine. Book a turn for each of them.</span></p><button class="btn go" data-sgo>Book five turns</button></div>
+<p class="L no-js">Asha, Bilal and Chitra get a licence at nine. Dev and Ela wait in the queue. When a turn ends, the bot reassigns that licence to the next person.</p>
+<p class="L foot">Demo, invented data.</p></section>
+<section class="case split" id="devops-bot" aria-labelledby="t" data-case>
+<div class="L r1" id="alarm"><p class="date">May to Jun 2026</p><h2 id="t"><i class="tile" aria-hidden="true">D</i>DevOps Bot</h2><p class="intro">An alarm used to start with a person running the same checks. Now an assistant in Slack takes the first look. It can read what it needs and write to Jira within narrow limits. It is not allowed to change the infrastructure.</p></div>
+<div class="L r2 play" data-play><h3 data-title>An alarm just fired. You are the agent.</h3><p class="al">Error rate above threshold on a payments function, staging.</p></div>
+<div class="L r3"><h4>The agent can read this</h4><ul class="ev"><li><b>Recent logs</b><div class="got"><code>ERROR card call timed out</code></div></li><li><b>Last deployment</b><div class="got">Timeout: <code>standard</code> to <code>aggressive</code></div></li><li><b>Error rate</b><div class="got">Climbed right after that deployment</div></li></ul></div>
+<div class="L r4"><div class="change" data-change><span>Revert the timeout</span><small data-tag>Suggested fix</small></div></div>
+<div class="back" data-field></div>
+<div class="hum" data-hum><p class="H r1 fig"><b>121</b> colleagues have messaged it since July 2026</p><div class="H r3"><h4>Only a person can change this</h4><p class="set">Payments function, timeout profile: <b data-val>aggressive</b></p>
+<svg class="trace" viewBox="0 0 520 130" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 70H520" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/><path d="M0 108L40 104 80 110 120 105 160 108 190 60 220 28 260 34 300 24" stroke-width="2.500" vector-effect="non-scaling-stroke"/><path class="after" pathLength="1" d="M300 24L335 40 370 96 410 106 460 103 520 107" stroke-width="4"/></svg><p class="rate" data-rate data-trace>Error rate: above the threshold (dashed line).</p></div>
+<div class="H r4"><div class="slot">Changes land here</div></div></div>
+<svg class="rope" aria-hidden="true"><path/></svg>
+<div class="L r5 bar needs-js"><p class="you"><i aria-hidden="true"></i><span data-who>The agent</span></p><p class="say" role="status" data-say data-long="Errors climbed right after it, so that is the likely cause. Apply the fix, or drag it across the line."><span>Start where a person would look first.</span></p><button class="btn go" data-go>Read the recent logs</button></div>
+<div class="L r5 no-js"><p><strong>If the agent applies the fix:</strong> refused. It can only read this, so the change needs a person.</p><p><strong>If the on-call engineer applies it:</strong> the setting is reverted and the error rate drops.</p></div>
+<p class="L r6 foot">An illustrative example, not a real incident. Every name and value in it is invented.</p></section>
+<section class="more split" id="more" aria-labelledby="mt"><div class="hum"></div><div class="two" id="experience"><div class="L"><h2 id="mt" class="h2s">Also at work</h2><ul class="rows">
+<li><p class="date">Aug to Sep 2025</p><h3>Changelog validator</h3><p>Checks deployment changelogs inside the tool developers already used. Malformed ones went from 10 to 15 a month to under 1.</p></li>
+<li><p class="date">Nov 2025</p><h3>Java Lambda automation</h3><p>Our deployment automation only understood Python. Now Java services deploy through the same path as everything else.</p></li>
+<li><p class="date">Sep 2026</p><h3><img class="tile" src={`${base}icons/audithub.svg`} alt="" width="44" height="44">AuditHub</h3><p>For the security questionnaires clients send. Answers start from a draft built on past approved answers, and a person reviews them.</p></li></ul></div>
+<div class="H" id="projects"><h2 class="h2s">My own projects</h2><ul class="rows">
+<li><p class="date">Earlier</p><h3>Land registry on Ethereum</h3><p>Register parcels, verify ownership and transfer property through smart contracts. <a href="https://github.com/rishi1508/land-registry-blockchain" rel="noopener">Source on GitHub</a></p></li>
+<li><p class="date">Private, used at home</p><h3><img class="tile" src={`${base}icons/centient.svg`} alt="" width="44" height="44">Centient</h3><p>A money tracker that fills itself in. It turns payment alerts into a household’s books, asks one question when it is unsure, and can show the entries behind a total. Android app.</p></li></ul></div></div><svg class="rope" aria-hidden="true"><path/></svg></section>
+<section class="more split" id="about"><div class="hum"></div><div class="two" id="start"><div class="L" id="approach"><h2 class="h2s">How I build</h2><ul class="rows">
+<li><h3>Built to be adopted, not tolerated.</h3><p>If people route around a tool, it has failed, however clever it is.</p></li>
+<li><h3>Guardrails in the system, not in the prompt.</h3><p>A model can be talked out of a rule in a prompt. It cannot talk its way past a permission it does not have.</p></li>
+<li><h3>Numbers I can defend.</h3><p>Every figure about my work has a source. Where I have none, I give no number.</p></li></ul></div>
+<div class="H" id="recognition"><h2 class="h2s">Recognition</h2><ul class="rows">
+<li><p class="date">Apr 2026</p><h3>Winner, internal hackathon, WonderLend Hubs</h3><p>An AI invoice portal, since integrated into the company’s workflow.</p></li>
+<li><p class="date">Jul 2026</p><h3>3rd place, Google Build with AI: Code for Communities</h3><p>Run by Google Developer Groups, among 7,000+ teams. Smart Health, built with Rupesh Sharma, Isha Desai and Devik Bansal, presented to Members of Parliament in New Delhi. <a href="https://certificate.hack2skill.com/verify/2026CFC-W00041" rel="noopener">Verify certificate</a></p></li>
+<li><p class="date">Sep 2026</p><h3>AI Bodh session</h3><p>Presented to 125+ colleagues on working with AI.</p></li></ul></div></div>
+<div class="two cv" id="skills"><div class="L"><p><b>At WonderLend Hubs since June 2025.</b> Associate DevOps Engineer until October 2026, Forward Deployed Engineer since November. BE in Electronics and Computer Science, MBM Engineering College, Jodhpur.</p></div>
+<div class="H"><p><b>Day to day.</b> AWS, Terraform, Python, GitLab CI, Docker and Linux. For agents: the Claude API, tool use, permissioned agents, Slack integrations, evaluation and cost measurement.</p></div></div><svg class="rope" aria-hidden="true"><path/></svg></section>
+<section class="ct split" id="contact" aria-labelledby="ctt" data-contact>
+<div class="ct1"><h2 id="ctt">Write to me</h2><p class="intro">Email is the best way to reach me.</p></div>
+<a class="addr" href="mailto:rishimishra1508@gmail.com">rishimishra1508<wbr>@gmail.com</a>
+<div class="hum"><span class="addr" aria-hidden="true">rishimishra1508<wbr>@gmail.com</span></div><svg class="rope" aria-hidden="true"><path/></svg>
+<div class="ct2"><button class="btn go needs-js" data-copy>Copy email</button><a href="https://www.linkedin.com/in/rishimishra1508" rel="noopener">LinkedIn</a><a href="https://github.com/rishi1508" rel="noopener">GitHub</a><span>Jaipur, India</span><span class="vh" role="status" data-copied></span></div>
+<div class="grip needs-js"><button aria-describedby="cm" aria-label="Push the line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></button><p id="cm" role="status">Push it once more</p></div>
+<p class="credit">TenantHub icon: <a href="https://fontawesome.com">Font Awesome Free</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p></section></main>
+<script>
+  import '../scripts/line.js';
+  import '../scripts/cases.js';
+</script>
 </Layout>

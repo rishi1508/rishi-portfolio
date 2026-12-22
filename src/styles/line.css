@@ -29,7 +29,7 @@ a{color:inherit}:focus-visible{outline-color:var(--ink)}
 .leads a+a{border-top:1px solid var(--line)}
 .leads b{display:flex;align-items:center;gap:.8rem;font:700 clamp(2.25rem,min(4.2vw,7.4vh),4.75rem)/1 var(--head);font-stretch:75%;letter-spacing:-.03em}
 .leads span{max-width:34rem}.leads a:hover b{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.1em}
-.tile{flex:none;width:clamp(2.5rem,3vw,3.25rem);aspect-ratio:1;border-radius:22%;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.tile{flex:none;width:clamp(2.5rem,3vw,3.25rem);aspect-ratio:1;border-radius:22%;background:#fff;box-shadow:0 0 0 1px var(--line)}img.tile:is([src*=vyaam],[src*=audithub],[src*=centient]){background:none}
 i.tile{display:grid;place-items:center;background:var(--ink);color:var(--wash);font:700 1.6em/1 var(--head);font-size:.62em;letter-spacing:0;box-shadow:none}
 .also{grid-area:4/1;padding:clamp(.6rem,1.6vh,1rem) var(--in) clamp(1.25rem,3.4vh,2.5rem) var(--pad);font-size:1.0625rem;line-height:1.5;color:var(--slate)}.also a{color:var(--ink);text-decoration-color:var(--edge)}.also a:hover{text-decoration-color:currentColor}.also strong{font:600 1.0625rem var(--head)}
 .grip{position:absolute;z-index:4;left:calc(var(--l0)*100%);top:72%;display:flex;align-items:center;margin-left:-1.5rem;transform:translate(var(--gx,0px),-50%)}

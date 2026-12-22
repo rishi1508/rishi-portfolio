@@ -2,7 +2,7 @@
 @media (min-width:720px){html{scroll-padding-top:0}}
 .D2{--ink:#EDF7F4;--slate:#BFE0DC;color:var(--ink)}
 .split>.L:not(.bar),.split>.H,.two>.L,.two>.H,.th1>*,.st1>*,.cmp>*{position:relative}
-h2 .tile{flex:none;width:.62em;margin:0;box-shadow:none}h2:has(.tile){display:flex;align-items:center;gap:.22em}h2 i.tile{font-size:.62em;width:1em;line-height:1}h2 i.tile::first-line{font-size:.62em}
+h2 .tile{flex:none;width:.62em;margin:0;box-shadow:none}h2:has(.tile){display:flex;align-items:center;gap:.22em}h2 i.tile{font-size:.53em;width:1.17em;line-height:1}
 .bar .go{min-width:15rem}
 /* Tarkash: the line stands shut until both approvals are in, then opens */
 .tk{--l0:.66;--l1:.5;display:grid;grid-template:repeat(5,auto)/60% minmax(0,1fr);padding-block:clamp(2.5rem,7vh,5rem) 1.5rem}
@@ -56,7 +56,7 @@ h2 .tile{flex:none;width:.62em;margin:0;box-shadow:none}h2:has(.tile){display:fl
 .vy{padding-top:clamp(2.5rem,6vh,4rem)}.vy .vb{padding-top:6.5rem}.vb img{height:auto;aspect-ratio:320/390;object-fit:cover;object-position:top}.demo{padding-top:clamp(2rem,5vh,3.5rem)}.vb figcaption{min-height:0}
 /* Shorter work, approach, recognition */
 .more{--l0:.6;--l1:.5}#about{--l0:.5}.more>.hum{position:absolute;inset:-1px 0 0;z-index:0}.two{position:relative;z-index:3;display:grid;grid-template-columns:50% 50%;padding-block:clamp(2.5rem,7vh,4.5rem)}.two>.H{--ink:#0A2E38;--slate:#443C14;--line:#C39A17;color:var(--ink)}#more .H{padding-left:calc(10vw + var(--in))}
-.h2s{font-size:clamp(2.25rem,4.2vw,4.25rem);margin:0 0 1rem}.rows li{padding-block:.9rem;border-top:1px solid var(--line)}.rows h3{display:flex;align-items:center;gap:.6rem;font-size:1.3125rem;line-height:1.25;margin-block:.1rem .2rem}.rows .tile{width:1.9rem;box-shadow:none}.rows i.tile{font-size:1.1rem;line-height:1}.rows p:not(.date){font-size:1.0625rem;line-height:1.5;max-width:36rem}.rows a,.credit a{display:inline-block}
+.h2s{font-size:clamp(2.25rem,4.2vw,4.25rem);margin:0 0 1rem}.rows li{padding-block:.9rem;border-top:1px solid var(--line)}.rows h3{display:flex;align-items:center;gap:.6rem;font-size:1.3125rem;line-height:1.25;margin-block:.1rem .2rem}.rows .tile{width:1.9rem;box-shadow:none}.rows i.tile{font-size:1.6rem;line-height:1}.rows p:not(.date){font-size:1.0625rem;line-height:1.5;max-width:36rem}.rows a,.credit a{display:inline-block}
 .cv{padding-top:0;margin-top:-1.5rem;padding-bottom:1.5rem}.cv p{font-size:1.0625rem;line-height:1.5;max-width:36rem}.cv b{font-family:var(--head)}
 /* Contact: here the line opens */
 .more+.more,.ct,.case+.more{margin-top:-1px}

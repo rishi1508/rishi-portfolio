@@ -15,7 +15,7 @@
 ## His own projects
 
 - Earlier, Land registry on Ethereum: register parcels, verify ownership and transfer property through smart contracts. https://github.com/rishi1508/land-registry-blockchain
-- 2026, Vyaam: one app for your workouts, your food and your gym, on Android, iPhone and the web. His own product, separate from his job. https://vyaam.in
+- 2026, Vyaam: one app for your workouts, your food and your gym, on Android, iPhone and the web. His own product. https://vyaam.in
 - Private, used at home, Centient: a money tracker that fills itself in from payment alerts. Android app.
 - Private, AgentryKit: a tool Rishi built for himself that lets one person run a team of AI coding assistants. Each works on its own copy of the code, nothing joins the main code until the tests pass, and it asks a person before the decisions that matter.
 

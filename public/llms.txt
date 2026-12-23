@@ -16,7 +16,7 @@
 
 ## More projects
 
-- AgentryKit: it shows the tasks of a team of AI coding agents on one board, with who is working on what and which one is waiting for your answer. Each agent works on its own copy of the code, and nothing joins the main code until the project's checks pass. By default, nothing gets published until you say yes.
+- AgentryKit: it shows the tasks of a team of AI coding agents on one board, with who is working on what and which one is waiting for your answer. Each agent works on its own copy of the code, and nothing joins the main code until the project's checks pass. By default, nothing gets published until you say yes. It runs on your own computer with your own Claude login, and it is made of plain files and Python. It is open source and free to use under the MIT licence: https://github.com/rishi1508/agentrykit
 - Centient: a money tracker that reads the payment messages on your phone, with your permission, and suggests a category for each one. It is a private Android app.
 - Land registry: it keeps the record of who owns which plot of land on a blockchain, so if someone changes an old record, everyone else can find out. It was his final-year project, and it came runners-up in a competition arranged by Secure Meters.
 

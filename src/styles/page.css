@@ -15,6 +15,9 @@ main{position:relative;overflow:clip}main>section{position:relative;background:v
 /* The page's line starts here: along the lower edge, then down into the page. .bend is the start of it before the scripts run, .cord the living one. */
 html{scroll-padding-top:4rem}#work,#approach{scroll-margin-top:1.5rem}.skip{z-index:30}html:not(.js) .bar{position:relative}.bar{--join:66%;--r:28px}.bar:not(:has(+main[data-page])){--join:110%}
 .bend{position:absolute;top:60px;left:-8px;width:calc(var(--join) + 10px);height:4px;background:var(--rope);pointer-events:none}.bend::before,.bend::after{content:"";position:absolute;right:0;top:0;width:calc(var(--r) + 2px);height:calc(var(--r) + 4px)}.bend::before{background:var(--right)}.bend::after{border:solid var(--rope);border-width:4px 4px 0 0;border-top-right-radius:var(--r);background:var(--left)}.live .bend{display:none}
+/* Without the scripts: past the opening the page's line is somewhere else, so here it just runs along the edge. */
+@supports (animation-timeline:scroll()){.bend,.bend::before,.bend::after{animation:edge linear both;animation-timeline:scroll(root);animation-range:0px 40px}.bend::before,.bend::after{animation-name:curve}}
+@keyframes edge{0%,99%{width:calc(var(--join) + 10px)}100%{width:calc(100% + 16px)}}@keyframes curve{0%,99%{visibility:visible}100%{visibility:hidden}}
 .cord{color:var(--rope);position:absolute;inset:0 auto auto 0;width:100%!important;max-width:none;height:100px;overflow:visible;pointer-events:none;visibility:hidden}.live .cord{visibility:visible}
 .bar nav,.bar>div{position:relative}.bar nav a{transition:transform .16s var(--out)}.bar nav a[aria-current]{transform:translateY(2px)}@media (hover:hover){.bar nav a:hover{transform:translateY(1px);text-decoration:underline;text-decoration-thickness:2px}}.bar nav a:active{transform:translateY(2px)}
 /* Opening */
@@ -53,6 +56,8 @@ html{scroll-padding-top:4rem}#work,#approach{scroll-margin-top:1.5rem}.skip{z-in
 /* Rows, contact */
 .rows{margin-top:1.25rem;max-width:36rem}.rows li{padding-block:1rem;border-top:2px solid color-mix(in srgb,currentColor 25%,transparent)}.rows h3{font-size:1.375rem;line-height:1.25;margin-bottom:.25rem}.both .g{padding-bottom:1rem}.both .cv{padding-block:1rem clamp(1.5rem,5svh,3rem);font-size:1.0625rem}
 .addr{display:inline-block;font:700 clamp(1.75rem,4.6vw,5rem)/1.05 var(--head);font-stretch:75%;letter-spacing:-.02em;text-decoration-thickness:4px;overflow-wrap:anywhere}.reachme .intro{margin-bottom:1.25rem}.reach{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.75rem;margin-top:1.75rem;max-width:none!important}.reach a{display:inline-flex;align-items:center;min-height:2.75rem;font:600 1.125rem var(--head)}
+.reach .gh{gap:.55rem}
+#agentrykit~p+p:not(.reach){margin-top:.8rem}
 .lost{padding:20svh var(--side)}.lost h1{font-size:clamp(2.5rem,6vw,5rem)}.lost .btn{margin-top:1.5rem}
 @media (max-width:719px){:root{--x:7.75rem;--near:calc(7vw + 1rem)}
 .g{display:flex;flex-direction:column;align-items:stretch!important;gap:2rem}.pair .say{min-height:0}.pair .g{gap:4.5rem}.pl .g>*{padding:0 var(--near) 0 var(--side);color:var(--onleft)}.pr .g>*{padding:0 var(--side) 0 var(--near);color:var(--onright)}.flip>figure{order:2}

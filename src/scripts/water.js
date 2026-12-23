@@ -1,6 +1,8 @@
 /* One line for the whole page: one chain of points, one simulation. Both colour fields, the line and everything that rests on it use it. */
 const page=document.querySelector('[data-page]');
-const cv=document.createElement('canvas'),gl=cv.getContext('webgl',{stencil:true,antialias:false,depth:false,preserveDrawingBuffer:true});
+const cv=document.createElement('canvas');let gl=cv.getContext('webgl',{stencil:true,antialias:false,depth:false,preserveDrawingBuffer:true});
+/* Without a graphics card some browsers draw all this on the processor: slow, and Chrome then cuts the canvas off. */
+if(gl&&/swiftshader|llvmpipe|softpipe|basic render/i.test(gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL||gl.RENDERER)))gl=null;
 /* A browser without a graphics card gets the page at rest, like someone who asked for less motion. */
 export const still=gl?matchMedia('(prefers-reduced-motion:reduce),(forced-colors:active)'):{matches:true,addEventListener(){}};
 export const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));

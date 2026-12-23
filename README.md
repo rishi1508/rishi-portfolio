@@ -27,6 +27,7 @@ npm ci
 npm run dev      # http://localhost:4321/rishi-portfolio/
 npm run build    # astro check, then a static build into dist/
 npm run preview
+npm run check:text   # after a build: fails when text is squashed; also runs before every deploy
 ```
 
 The site is served under `/rishi-portfolio/`, so internal links use

@@ -26,8 +26,8 @@ function draw(dt,all){
  /* a spring without overshoot, so a new target in the middle of the way is taken without a jump */
  const to=c?c.x:-14;let go=false;
  if(!dt||still.matches){x=to;v=0}else if(Math.abs(to-x)>.2||Math.abs(v)>4){const w=22,n=x-to,k=Math.exp(-w*dt),m=v+w*n;x=to+(n+m*dt)*k;v=(v-w*m*dt)*k;go=true}else{x=to;v=0}
- /* over the open field the line goes on as a thin thread */
- const want=L.top<56?.45:0;if(!dt)fade=want;else if(fade!==want){fade+=clamp(want-fade,-dt*3,dt*3);go=true}
+ /* over the open field the line goes on as a thinner one, so whatever passes under the header is cut by a clean edge */
+ const want=L.top<56?1:0;if(!dt)fade=want;else if(fade!==want){fade+=clamp(want-fade,-dt*6,dt*6);go=true}
  let r='',g=`M-9 -9V${E}`,s=-9,left=true;const m=meets();
  /* the bead is heavy enough to pull the line down a little */
  const sag=(a,b)=>a<x-30&&b>x+30?`H${f(x-30)}C${f(x-13)} ${E} ${f(x-13)} ${E+3} ${f(x)} ${E+3}S${f(x+13)} ${E} ${f(x+30)} ${E}`:'';
@@ -42,9 +42,9 @@ function draw(dt,all){
  const on=/C/.test(r)&&m.some((p,i)=>i%2===0&&x+30<Math.min(p.x,p.bx)-R&&x-30>(i?m[i-1].x+R:-9))||m.length%2===0&&x-30>(m.at(-1)?.x??-9);
  const is=r+f(x)+fade;if(is!==old){old=is;g2.setTransform(dpr,0,0,dpr,0,0);g2.clearRect(0,0,W,100);
   g2.fillStyle=ink.bg;g2.fill(new Path2D(g+'V-9z'));
-  if(fade){g2.globalAlpha=fade;g2.fillStyle=ink.on;g2.fillRect(0,E-1,W,2);g2.globalAlpha=1}
+  if(fade){g2.globalAlpha=fade;g2.fillStyle=ink.rope;g2.fillRect(0,E-.5,W,2.5);g2.globalAlpha=1}
   g2.lineWidth=4;g2.lineCap='round';g2.strokeStyle=ink.rope;g2.stroke(new Path2D(r));
   g2.beginPath();g2.arc(x,on?E+3:E,6,0,7);g2.fillStyle=ink.bg;g2.fill();g2.strokeStyle=ink.on;g2.stroke()}
  return go}
 onFrame(dt=>draw(dt,!dt));onMeasure(measure);const again=()=>{if(L.N)measure()};addEventListener('resize',again);document.fonts?.ready.then(again);
-if(!matchMedia('(forced-colors:active)').matches){measure();bar.classList.add('live');wake()}
+if(L.N){measure();bar.classList.add('live');wake()}

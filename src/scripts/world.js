@@ -1,6 +1,6 @@
 /* Everything with weight. Loose things fall, rest on the line and on edges, push each other and can be thrown. Hung things answer a touch or a scroll. Panels stand firm.
    Units: pixels, seconds. The weight of the line per point is 1. A hit is a hit, not a spring: speed is taken away at once, and each material gives back its own share. */
-import {L,P,still,clamp,GAP,near,cross,range,wake,onStep,onFrame,onScroll,onMeasure,start,info,splashAt} from './water.js';
+import {L,P,still,clamp,GAP,near,cross,range,wake,onStep,onSettle,onFrame,onScroll,onMeasure,start,info,splashAt} from './water.js';
 const G=2400,DENS=.0036,KNOCK=170,GIVE=80;      // gravity; weight per square pixel; slower than this a hit does not knock; how far the line stretches before a thing goes through
 /* back: how much of a hit it gives back. grip: friction. air: how the air holds it. spin: how soon a turn dies. soak: how the line's sway dies under it. hand: how quickly it follows the hand. fly: how it goes home. */
 const MAT={steel:{back:.03,grip:.4,air:.2,spin:3,soak:40,hand:20,fly:420},wood:{back:.17,grip:.5,air:.35,spin:2.2,soak:24,hand:38,fly:300},paper:{back:0,grip:.7,air:5,spin:6,soak:40,hand:30,fly:190}};
@@ -9,7 +9,7 @@ const T=(x,y,a)=>x||y||a?`translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(
 
 /* ---- setting up ---- */
 function tight(e){let t=byEl.get(e);if(!t){t={el:e,x:0,y:0,a:0,vx:0,vy:0,w:0};byEl.set(e,t);tights.push(t)}return t}
-function body(e){let b=byEl.get(e);if(!b){b={el:e,x:0,y:0,a:0,vx:0,vy:0,w:0,ox:0,oy:0,mode:'home',side:-1,li:0,give:GIVE,seat:null,still:0,sleep:false,mat:MAT[e.dataset.mat]||(e.closest('[data-heap],.big')?MAT.wood:MAT.paper)};byEl.set(e,b);bodies.push(b);e.draggable=false;e.style.transform='';e.addEventListener('dragstart',v=>v.preventDefault())}return b}
+function body(e){let b=byEl.get(e);if(!b){b={id:bodies.length,el:e,x:0,y:0,a:0,vx:0,vy:0,w:0,ox:0,oy:0,mode:'home',side:-1,li:0,give:GIVE,seat:null,still:0,sleep:false,mat:MAT[e.dataset.mat]||(e.closest('[data-heap],.big')?MAT.wood:MAT.paper)};byEl.set(e,b);bodies.push(b);e.draggable=false;e.style.transform='';e.addEventListener('dragstart',v=>v.preventDefault())}return b}
 /* The middle of an element in the page, without the sway of the window it sits in. */
 const mid=(e,d=[0,0])=>{const r=e.getBoundingClientRect(),up=byEl.get(e.closest('[data-tight]'));return [r.left+r.width/2-L.left-d[0]-(up?up.x:0),r.top+r.height/2-L.top-d[1]-(up?up.y:0)]};
 /* A demo that is still far down the page has no layout yet. */
@@ -38,7 +38,9 @@ const within=(a,z)=>a>-L.top-130&&z<-L.top+innerHeight+130,live=b=>b.shown&&b.mo
 /* An opening name that has left the bend. */
 const lost=b=>Math.abs(b.y-b.hy)>innerHeight*.45||!b.tame&&(b.side!==b.s0||b.x<L.W*(innerWidth<720?.05:.13));
 const away=y=>y+L.top<-60||y+L.top>innerHeight+60;
-let act=[],hits=[],nh=0;
+let act=[],hits=[],nh=0,who='';
+/* All asleep, and the same things as a moment ago: one that has just come into view still has to press its dent into the line. */
+onSettle(()=>{let k='';for(const b of act){if(!b.sleep)return false;k+=b.id+' '}const same=k===who;who=k;return same});
 /* One place where two things meet: thing and thing, thing and edge (no B), or thing and line (i). */
 function meet(A,B,x,y,nx,ny,pen,grip,back,i=-1,e=null){const c=hits[nh]||(hits[nh]={});nh++;const ax=x-A.x,ay=y-A.y,bx=B?x-B.x:0,by=B?y-B.y:0,an=ax*ny-ay*nx,at=ax*nx+ay*ny,bn=B?bx*ny-by*nx:0,bt=B?bx*nx+by*ny:0,ia=A.sleep?0:A.im,ib=B?B.sleep?0:B.im:i<0?0:.375,ja=A.sleep?0:A.ii,jb=B&&!B.sleep?B.ii:0;
  c.A=A;c.B=B;c.ax=ax;c.ay=ay;c.bx=bx;c.by=by;c.nx=nx;c.ny=ny;c.pen=pen;c.grip=grip;c.i=i;c.e=e;c.jn=c.jt=0;c.mn=1/(ia+ib+an*an*ja+bn*bn*jb+1e-9);c.mt=1/(ia+(B?ib:0)+at*at*ja+bt*bt*jb+1e-9);
@@ -168,7 +170,7 @@ const world=window.World={info,refresh,splashAt,
  where(el){const b=byEl.get(el);return b&&{x:b.x+L.left,y:b.y+L.top,a:b.a,mode:b.mode,vy:b.vy,touch:b.touch}}};
 
 /* ---- begin ---- */
-start();
+start();if(!L.N)window.World=undefined; // no line, nothing to rest on: the demos then show their results at once
 if(!still.matches){refresh();ready=true;document.fonts?.ready.then(refresh);document.fonts?.addEventListener('loadingdone',refresh);let w0=L.W;onMeasure(()=>{refresh();if(L.W!==w0){w0=L.W;pile()}});
  heap=[...document.querySelectorAll('[data-heap] [data-loose]')].map(e=>byEl.get(e));for(const b of heap)b.stay=b.tame=true;
  /* The names in the opening let go one after another and settle in the bend of the line. */

@@ -104,16 +104,19 @@ let calm=false;
 const T=(SPEED/GAP)**2,h=STEP;let rest=0;
 /* What has come to rest is left alone while the page runs. asleep says whether all that lies on the line is still. */
 let asleep=()=>true,settled=0;export const onSettle=f=>asleep=f;
-function step(dt){if(running&&!P.busy&&settled>3&&asleep())return false;rest+=dt;const n=Math.floor(rest/h);rest-=n*h;
+function step(dt){if(P.frozen||running&&!P.busy&&settled>3&&asleep())return false;rest+=dt;const n=Math.floor(rest/h);rest-=n*h;
  for(let k=0;k<n;k++){
   let pu=U[lo-1]||0,pv=V[lo-1]||0;for(let i=lo;i<=hi;i++){const u=U[i],v=V[i],e=Math.min(i-lo,hi-i),soak=e<20?(20-e)*3:0;const a=T*(pu-2*u+U[i+1])-PULL*u-(DRAG+soak)*v+THICK*(pv-2*v+V[i+1]);pu=u;pv=v;V[i]=v+a*h}for(const f of steps)f(h);for(let i=lo;i<=hi;i++)U[i]+=V[i]*h;if(P.press)lay()}
  for(let i=lo;i<=hi;i++)if(Math.abs(U[i])<.03&&Math.abs(V[i])<1.5)U[i]=V[i]=0;
  let m=0,q=0;for(let i=lo;i<=hi;i++){const v=Math.abs(V[i]),a=Math.abs(U[i])+v*.03;if(a>m)m=a;if(v>q)q=v}calm=q<14;L.stir=q;settled=calm&&asleep()?settled+1:0;return m>.12}
 
 /* One loop for everything. It stops as soon as nothing moves. */
-let raf=0,last=0;function frame(t){raf=0;const dt=clamp((t-last)/1000,.004,.034);last=t;const m=ride(dt),a=touchSkin(dt),b=step(dt);let c=m;for(const f of frames)c=f(dt,m,rest)||c;draw(rest);info.frames++;if(c||P.sp>4&&a||b&&!calm||P.press&&!calm)wake()}
+let raf=0,last=0;
+/* A device whose own work takes more than 10 ms in most frames, for a second or more, is slow. A busy moment on a quick one is not. From then on the pile stays put, nothing swings, and a thrown name just slides and stops. */
+export let slow=false;let late=0;const weigh=ms=>{info.ms=ms;late=Math.max(0,late+(ms>10?1:-1));if(late>60)info.slow=slow=true};
+function frame(t){raf=0;const t0=performance.now();const dt=clamp((t-last)/1000,.004,.034);last=t;const m=ride(dt),a=touchSkin(dt),b=step(dt);let c=m;for(const f of frames)c=f(dt,m,rest)||c;draw(rest);info.frames++;if(!slow)weigh(performance.now()-t0);if(c||P.sp>4&&a||b&&!calm||P.press&&!calm)wake()}
 export function wake(){if(!raf&&!still.matches&&N){if(performance.now()-last>60)last=performance.now()-16;raf=requestAnimationFrame(frame)}}
-export const info={frames:0,get awake(){return !!raf},peak(){let m=0;for(let i=lo;i<=hi;i++)m=Math.max(m,Math.abs(U[i]));return m}};
+export const info={frames:0,ms:0,slow:false,get awake(){return !!raf},peak(){let m=0;for(let i=lo;i<=hi;i++)m=Math.max(m,Math.abs(U[i]));return m}};
 
 addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&!P.busy)return;P.touch=false;P.cx=e.clientX;P.cy=e.clientY;if(!P.on){P.on=true;P.x=e.clientX-L.left;P.y=e.clientY-L.top;P.side=0}wake()},{passive:true});
 document.documentElement.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){P.on=P.press=false;P.side=0;wake()}});
@@ -126,7 +129,7 @@ const scrolls=[];export const onScroll=f=>scrolls.push(f);
 let sy=scrollY,pk=0,idle=0;export let running=false;
 function ride(dt){const y=scrollY,v=clamp((y-sy)/dt,-4000,4000);if(y!==sy){sy=y;idle=0;running=true;range()}else if(!running)return false;else idle+=dt;
  pk*=Math.exp(-dt*4);if(Math.abs(v)>Math.abs(pk))pk=v;if(idle<.14)return true;
- const a=-clamp(pk*.5,-900,900);running=false;pk=0;P.side=0;if(Math.abs(a)<60)return true;
+ const a=-clamp(pk*.5,-900,900);running=false;pk=0;P.side=0;if(slow||Math.abs(a)<60)return true;
  const k=a*1.6;for(let i=lo;i<=hi;i++)V[i]+=k*(NY[i]*.07+.014*Math.sin(Y[i]/170))*4;for(const f of scrolls)f(a*2,dt);return true}
 addEventListener('scroll',()=>{if(!N)return;if(still.matches){sy=scrollY;range();draw(0);for(const f of frames)f(0,true)}else wake()},{passive:true});
 /* Keyboard focus moving to the other side sends a small ripple. */

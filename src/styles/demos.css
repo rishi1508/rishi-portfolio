@@ -162,3 +162,6 @@ html:not(.js) .ct :is(.ct-do,.ct-bar){display:none}
 .ct-tray{grid-template-columns:minmax(0,1fr)}.ct-tell p{min-height:4.200em}}
 @media (max-width:374px),(min-width:720px) and (max-width:859px){.lr-chain li{height:7.900rem}.blk{padding:.45rem .3rem;font-size:.75rem}.blk small,.blk em{display:block}}
 @media (max-width:1099px){.kt-do{margin-top:.5rem}}
+/* Forced colours take the fills away: buttons and places get an edge, and what is chosen gets the system's own colour. */
+@media (forced-colors:active){:is(.app-ui,.tr,.th,.ah,.ct,.lr,.sb) button:not(.tr-cell button,.ct-rows button){border:1px solid ButtonText}:is(.slot:not(.full),.hole,.ah-cell,.lr-slot,.kt-hole,.kt-main,.task,.blk,.slip,.deed,.tag){outline:1px solid}
+.gate{forced-color-adjust:none;background:CanvasText}:is(.who,.sb-do) :checked+span,.tr [aria-pressed=true]:not(.tr-cell *){forced-color-adjust:none;background:Highlight;color:HighlightText}}

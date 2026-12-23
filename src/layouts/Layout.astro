@@ -73,8 +73,6 @@ const siteUrl = 'https://rishi1508.github.io/rishi-portfolio/';
         var t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
       } catch (e) {}
-      /* Preview only: ?portrait=2 shows the second portrait. */
-      if (/[?&]portrait=2\b/.test(location.search)) document.documentElement.dataset.portrait = '2';
     </script>
 
     <script is:inline type="application/ld+json" set:html={JSON.stringify({

@@ -6,7 +6,7 @@ const box=document.querySelector('[data-path]'),hero=box.closest('section'),svg=
  /* his outline, from the crown down to the lower edge: how far it reaches left and right of his middle, in widths of the picture */
  LEFT=[-.08,-.18,-.18,-.17,-.13,-.24,-.38,-.43,-.46,-.49,-.5,-.51,-.5,-.48,-.43,-.38,-.35,-.34,-.34],RIGHT=[.14,.19,.2,.19,.17,.19,.33,.38,.4,.41,.42,.42,.42,.4,.35,.27,.26,.28,.28];
 let stops=all,pts=[],right=3,ok=false,low=0,top=0,left=0,was='',tx=0,vx=0;
-function lay(){
+function lay(){if(!img.offsetParent)return;
  const H=hero.offsetHeight,W=hero.clientWidth,w=img.offsetWidth,cx=img.offsetLeft+img.offsetParent.offsetLeft+w*.54,head=img.offsetTop+img.offsetParent.offsetTop,h=w*944/540,
   edge=(A,y)=>{const t=(y-head)/h*18;if(t<0)return null;const i=Math.min(17,Math.floor(t));return cx+w*(A[i]+(A[i+1]-A[i])*Math.min(1,t-i))},
   worst=(A,y0,y1,f)=>{let m=null;for(let y=y0;y<=y1;y+=6){const e=edge(A,y);if(e!==null)m=m===null?e:f(m,e)}return m},

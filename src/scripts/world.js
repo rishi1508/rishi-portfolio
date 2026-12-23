@@ -104,7 +104,7 @@ onFrame(dt=>{
    if(b.mode==='free'&&!b.own&&(!b.stay||lost(b)))moved++;if(b.mode==='held'||act.includes(b)&&(Math.abs(b.vx)+Math.abs(b.vy)>9||Math.abs(b.w)>.12))slow=false}
   const out=b.mode!=='home';if(out!==b.out)b.el.classList.toggle('loose',b.out=out);const dx=b.x-b.lx,dy=b.y-b.ly;b.drawn=[dx,dy];const s=T(dx,dy,b.a);if(s!==b.last)b.el.style.transform=b.last=s}
  quiet=slow?quiet+dt:0;if(quiet>.45)for(const b of act)b.vx=b.vy=b.w=0;else if(act.length)busy=true;
- rest=slow;if(!moved||!slow&&document.activeElement!==tidy)tidy.hidden=true;else if(tidy.hidden&&!spotting)spot();return busy});
+ mess(moved>0);return busy});
 /* A page that starts or stops carries everything on it along, like a tray. */
 onScroll(a=>{if(!ready||Math.abs(a)<60)return;const k=clamp(a,-1500,1500);for(const t of tights)if(t.shown){t.vy-=k*.07/t.m**.4;t.w+=k*.00016*(t.w0>400?1:1.8)}
  for(const b of bodies)if(b.shown&&(b.mode==='home'||live(b))){if(b.mode==='home'){if(!b.land&&b.el.dataset.snug===undefined){b.vy-=k*.09;b.w+=k*.0012*(b.wd%2<1?1:-1)}}else if(b.mode==='free'){if(a<0)b.vy=Math.min(b.vy,Math.max(b.vy+k*.3,b.stay?-380:-650));b.w=clamp(b.w+k*.0011,-2.5,2.5)}}quiet=0});
@@ -129,16 +129,12 @@ for(const n of ['pointerup','pointercancel'])addEventListener(n,drop);
 addEventListener('click',e=>{const b=byEl.get(e.target.closest?.('[data-loose]'));if(b?.quietClick){e.preventDefault();e.stopImmediatePropagation()}},true);
 
 /* ---- tidy up ---- */
-const tidy=document.querySelector('[data-tidy]');
-/* It sits in a corner where it covers nothing; if there is none, it waits for the next stop. */
-let spotting=0,rest=true;
-function spot(wait=200){clearTimeout(spotting);spotting=setTimeout(()=>{spotting=0;if(!moved||P.busy||!rest)return;const W=118,H=44,M=innerWidth<720?10:24,w=document.documentElement.clientWidth,
- full=[...document.querySelectorAll('main :is(h1,h2,h3,h4,p,a,button,img,li,legend,figcaption,.app-ui),.bar :is(a,button)')].map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.bottom>0&&r.top<innerHeight);
- for(const y of [innerHeight-H-M,innerHeight*.7,innerHeight*.5,innerHeight*.3,M])for(const x of [w-W-M,M])if(!full.some(r=>r.left<x+W+6&&r.right>x-6&&r.top<y+H+6&&r.bottom>y-6)){tidy.style.left=x+'px';tidy.style.top=y+'px';tidy.hidden=false;return}
- if(document.activeElement!==tidy)tidy.hidden=true},wait)}
-addEventListener('scroll',()=>{if(moved){if(document.activeElement!==tidy)tidy.hidden=true;spot()}},{passive:true});addEventListener('resize',()=>moved&&spot());
+const tidy=document.querySelector('[data-tidy]')||document.createElement('button');
+/* It has one place, in the header. It is quiet while everything is in place and lights up when something is not. */
+let out=false;
+const mess=on=>{if(on===out)return;out=on;tidy.classList.toggle('on',on);tidy.setAttribute('aria-disabled',String(!on))};
 const home=b=>{b.mode='home';b.land=false;if(Math.abs(b.y-b.hy)>innerHeight){b.x=b.hx;b.y=b.hy;b.a=0;b.vx=b.vy=b.w=0}b.a=Math.atan2(Math.sin(b.a),Math.cos(b.a))};
-tidy.onclick=()=>{if(bodies.some(b=>b.stay&&lost(b)))pile();for(const b of bodies)if(b.shown&&b.mode!=='home'&&!b.stay&&!b.own)home(b);tidy.hidden=true;wake()};
+tidy.onclick=()=>{if(!out)return;if(bodies.some(b=>b.stay&&lost(b)))pile();for(const b of bodies)if(b.shown&&b.mode!=='home'&&!b.stay&&!b.own)home(b);mess(false);wake()};
 
 /* ---- for the demos ---- */
 const world=window.World={info,refresh,splashAt,
@@ -156,7 +152,7 @@ start();
 if(!still.matches){refresh();ready=true;document.fonts?.ready.then(refresh);document.fonts?.addEventListener('loadingdone',refresh);let w0=L.W;onMeasure(()=>{refresh();if(L.W!==w0){w0=L.W;pile()}});
  heap=[...document.querySelectorAll('[data-heap] [data-loose]')].map(e=>byEl.get(e));for(const b of heap)b.stay=b.tame=true;
  /* The names in the opening let go one after another and settle in the bend of the line. */
- let fell=false;pile=()=>{if(!fell)return;for(const b of heap){home(b);b.x=b.hx;b.y=b.hy;b.a=0;b.tame=true}fall()};
+ let fell=false;pile=()=>{if(!fell){for(const b of heap)if(b.mode==='free')home(b);return}for(const b of heap){home(b);b.x=b.hx;b.y=b.hy;b.a=0;b.tame=true}fall()};
  const fall=()=>{fell=true;const mid0=L.W*(innerWidth<720?.5:.43);heap.forEach((b,i)=>setTimeout(()=>{if(b.mode==='home')world.free(b.el,(mid0-b.x)*1.4,0,{w:(i%2?-.35:.3)});b.s0=b.side},50+55*(heap.length-1-i)))};
  new IntersectionObserver((q,o)=>{if(q[0].isIntersecting){o.disconnect();fall()}},{threshold:.4}).observe(document.querySelector('[data-heap]'));
  /* Once, if nobody has touched them, the first two names give a small hop, as if something under the pile moved. */

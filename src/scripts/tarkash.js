@@ -30,7 +30,8 @@ const parts=()=>{for(const [i,p] of $$('[data-part]').entries()){p.classList.rem
 function choose(w){if(step)return;const k=w.dataset.k,slot=$(`[data-slot=${k}]`),old=$$('.word').find(x=>x.dataset.k===k&&x.seat);
  if(old===w){slot.style.width='';slot.classList.remove('full');w.setAttribute('aria-pressed','false');delete pick[k];return seat(w,null)}
  if(old){old.setAttribute('aria-pressed','false');seat(old,null)}
- slot.style.width=w.offsetWidth+'px';slot.classList.add('full');slot.textContent=w.textContent;w.setAttribute('aria-pressed','true');pick[k]=w.dataset.v;seat(w,slot);later(180,()=>land(60));
+ slot.style.width=w.offsetWidth+'px';slot.classList.add('full');slot.textContent=w.textContent;w.setAttribute('aria-pressed','true');pick[k]=w.dataset.v;seat(w,slot);later(240,()=>{settle();land(60)}); // measured again once the slot has its new width
+
  const n=Object.keys(pick).length;say(n<3?`${3-n} more ${n<2?'choices':'choice'}.`:'Your request is complete, so the builder can write a plan from it.');if(n===3)later(850,plan)}
 
 function plan(){if(R.contains(document.activeElement))line.focus({preventScroll:true});go(1);const t=TOPIC[pick.what],chosen=$$('.word').filter(w=>w.seat);$('[data-idea]').hidden=true;$('[data-work]').hidden=false;R.classList.add('working');

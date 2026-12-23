@@ -4,7 +4,7 @@ export const still=matchMedia('(prefers-reduced-motion:reduce)');
 export const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export const GAP=6;const                  // px between points
  SPEED=640,PULL=500,DRAG=6.5,THICK=60,   // how fast a wave runs; how hard the line wants home; how soon it settles; smooths tiny zigzags
- TIP=12,NEAR=52,LEAN=7,STEP=1/400;       // pointer radius; where the line starts to notice it; how far it leans; one step of time, the same on every screen
+ TIP=12,NEAR=52,LEAN=7,STEP=1/240;       // pointer radius; where the line starts to notice it; how far it leans; one step of time, the same on every screen
 /* L holds the live arrays: rest position, normal, displacement along it, its speed. YL and YH are the running lowest and highest rest heights. */
 export const L={N:0,W:0,H:0,lo:0,hi:0,X:0,Y:0,NX:0,NY:0,U:0,V:0,top:0,left:0};
 let F,YL,YH,X,Y,NX,NY,U,V,N=0,W=0,H=0,lo=0,hi=0,twin,bands=[],y00=0;
@@ -82,8 +82,8 @@ function lay(){const i=P.i,s=P.side,n=2+Math.ceil(P.r/GAP);for(let j=Math.max(lo
 let calm=false;
 const T=(SPEED/GAP)**2,h=STEP;let rest=0;
 function step(dt){rest+=dt;const n=Math.floor(rest/h);rest-=n*h;
- for(let k=0;k<n;k++){for(const f of steps)f(h);
-  let pu=U[lo-1]||0,pv=V[lo-1]||0;for(let i=lo;i<=hi;i++){const u=U[i],v=V[i],e=Math.min(i-lo,hi-i),soak=e<20?(20-e)*3:0;const a=T*(pu-2*u+U[i+1])-PULL*u-(DRAG+soak)*v+THICK*(pv-2*v+V[i+1]);pu=u;pv=v;V[i]=v+a*h}for(let i=lo;i<=hi;i++)U[i]+=V[i]*h;if(P.press)lay()}
+ for(let k=0;k<n;k++){
+  let pu=U[lo-1]||0,pv=V[lo-1]||0;for(let i=lo;i<=hi;i++){const u=U[i],v=V[i],e=Math.min(i-lo,hi-i),soak=e<20?(20-e)*3:0;const a=T*(pu-2*u+U[i+1])-PULL*u-(DRAG+soak)*v+THICK*(pv-2*v+V[i+1]);pu=u;pv=v;V[i]=v+a*h}for(const f of steps)f(h);for(let i=lo;i<=hi;i++)U[i]+=V[i]*h;if(P.press)lay()}
  for(let i=lo;i<=hi;i++)if(Math.abs(U[i])<.03&&Math.abs(V[i])<1.5)U[i]=V[i]=0;
  let m=0,q=0;for(let i=lo;i<=hi;i++){const v=Math.abs(V[i]),a=Math.abs(U[i])+v*.03;if(a>m)m=a;if(v>q)q=v}calm=q<14;L.stir=q;return m>.12}
 

@@ -4,7 +4,7 @@ import {L,P,still,clamp,GAP,near,cross,range,wake,onStep,onFrame,onScroll,onMeas
 const G=2400,DENS=.0036,KNOCK=170,GIVE=80;      // gravity; weight per square pixel; slower than this a hit does not knock; how far the line stretches before a thing goes through
 /* back: how much of a hit it gives back. grip: friction. air: how the air holds it. spin: how soon a turn dies. soak: how the line's sway dies under it. hand: how quickly it follows the hand. fly: how it goes home. */
 const MAT={steel:{back:.03,grip:.4,air:.2,spin:3,soak:40,hand:20,fly:420},wood:{back:.17,grip:.5,air:.35,spin:2.2,soak:24,hand:38,fly:300},paper:{back:0,grip:.7,air:5,spin:6,soak:40,hand:30,fly:190}};
-const bodies=[],tights=[],hung=[],byEl=new WeakMap();let edges=[],moved=0,ready=false;
+const bodies=[],tights=[],hung=[],byEl=new WeakMap();let edges=[],moved=0,ready=false,stale=false;
 const T=(x,y,a)=>x||y||a?`translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${a.toFixed(4)}rad)`:'';
 
 /* ---- setting up ---- */
@@ -16,7 +16,7 @@ const mid=(e,d=[0,0])=>{const r=e.getBoundingClientRect(),up=byEl.get(e.closest(
 const far=e=>e.closest('[data-far]');
 /* Where everything belongs, read from the layout. Called again whenever the layout changes. */
 function refresh(){
- if(still.matches)return;range();
+ if(still.matches)return;stale=false;range();
  for(const e of document.querySelectorAll('[data-tight]'))tight(e);for(const e of document.querySelectorAll('[data-loose]'))body(e);
  for(const t of tights){if(far(t.el)){t.shown=false;continue}const r=t.el.getBoundingClientRect();t.shown=r.width>0;t.w0=r.width;t.cy=r.top+r.height/2-L.top-t.y;t.m=clamp(r.width*r.height/60000,.6,5);t.h2=r.height/2}
  hang();
@@ -98,7 +98,7 @@ function hang(){for(const [q,k] of HANG)for(const e of document.querySelectorAll
 
 /* ---- once a frame ---- */
 onFrame((dt,_,ahead=0)=>{
- if(!ready)return false;let busy=false;const n=Math.ceil(dt/.008),h=dt/n,y0=-L.top-200,y1=-L.top+innerHeight+200;
+ if(!ready)return false;if(stale)refresh();let busy=false;const n=Math.ceil(dt/.008),h=dt/n,y0=-L.top-200,y1=-L.top+innerHeight+200;
  /* Panels give a pixel or two and stand still again at once, so a quick thumb never misses. */
  for(const t of tights){if(!t.shown||t.cy<y0-t.h2||t.cy>y1+t.h2){if(t.lit){t.x=t.y=t.a=t.vx=t.vy=t.w=0;t.lit=false;t.el.style.transform=''}continue}if(!t.lit&&!t.held&&!t.vx&&!t.vy&&!t.w)continue;
   for(let k=0;k<n;k++){t.vx+=(-900*t.x-56*t.vx+(t.held?t.px*900:0))*h;t.vy+=(-900*t.y-56*t.vy+(t.held?t.py*900:0))*h;t.w+=(-900*t.a-56*t.w+(t.held?t.pa*900:0))*h;t.x+=t.vx*h;t.y+=t.vy*h;t.a+=t.w*h}
@@ -120,7 +120,7 @@ onFrame((dt,_,ahead=0)=>{
     /* Settled in the bend again: it belongs there. Fallen out of sight: it goes back while nobody is looking, so names never follow a reader down the page. */
     if(!lost(b)){if(!b.tame&&b.sleep)b.tame=true}else if(away(b.y)&&away(b.hy)){b.x=b.hx;b.y=b.hy;b.a=b.vx=b.vy=b.w=0;b.side=b.s0;b.tame=true}}
    if(b.mode==='free'&&!b.own&&(!b.stay||lost(b)))moved++}
-  const out=b.mode!=='home';if(out!==b.out)b.el.classList.toggle('loose',b.out=out);const k=out&&!b.sleep?ahead:0,dx=b.x-b.lx+b.vx*k,dy=b.y-b.ly+b.vy*k;b.drawn=[dx,dy];const s=T(dx,dy,b.a+b.w*k);if(s!==b.last)b.el.style.transform=b.last=s}
+  const out=b.mode!=='home';if(out!==b.out)b.el.classList.toggle('loose',b.out=out);const k=out&&!b.sleep?ahead:0,dx=b.x-b.lx+b.vx*k,dy=b.y-b.ly+b.vy*k;b.drawn=[dx,dy];const go=b.mode==='held'||(out?!b.sleep:!!(b.vx||b.vy||b.w||b.land));if(go!==b.go)b.el.style.willChange=(b.go=go)?'transform':'';const s=T(dx,dy,b.a+b.w*k);if(s!==b.last)b.el.style.transform=b.last=s}
  for(const b of act)if(!b.sleep)busy=true;
  mess(moved>0);return busy});
 /* A page that starts or stops carries the single things on it along, like a tray. Panels and text stay as they are. */
@@ -158,8 +158,8 @@ tidy.onclick=()=>{if(!out)return;if(bodies.some(b=>b.stay&&lost(b)))pile();for(c
 
 /* ---- for the demos ---- */
 const world=window.World={info,refresh,splashAt,get busy(){return {act:act.filter(b=>!b.sleep).map(b=>[b.el.textContent.trim().slice(0,9),b.vx|0,b.vy|0,+b.w.toFixed(2),+b.age?.toFixed(2),b.touch,b.near]),tight:tights.filter(t=>t.lit).length,hung:hung.filter(t=>t.lit).length,home:bodies.filter(b=>b.shown&&b.mode==='home'&&(b.vx||b.vy||b.w)).map(b=>[b.el.className,b.y-b.hy,b.vy,b.land]),stir:L.stir}},
- /* Seat a loose thing in a slot (or send it home with no slot). */
- seat(el,slot){refresh();const b=byEl.get(el);if(!b)return;b.seat=slot||null;home(b);refresh();wake()},
+ /* Seat a loose thing in a slot (or send it home with no slot). The layout is read once, in the next frame, however many are seated. */
+ seat(el,slot){const b=byEl.get(el);if(!b)return;b.seat=slot||null;home(b);stale=true;wake()},
  /* Let a thing go, with a push. firm: the skin will hold it. through: it goes through at the first touch. */
  free(el,vx=0,vy=0,o={}){refresh();const b=byEl.get(el);if(!b||!b.shown)return;const i=near(b.x,b.y);b.side=(b.x-L.X[i])*L.NX[i]+(b.y-L.Y[i])*L.NY[i]>0?1:-1;b.mode='free';b.land=false;b.vx+=vx;b.vy+=vy;b.w+=o.w||0;rouse();up(b);wake()},
  set(el,o){const b=byEl.get(el)||body(el);Object.assign(b,o);up(b);wake()},

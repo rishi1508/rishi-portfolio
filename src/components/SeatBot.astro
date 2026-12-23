@@ -21,6 +21,6 @@ const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
 <div class="sb-msg msg off" data-sb-msg><img class="av" src={`${base}icons/seat-bot-144.webp`} alt="" width="36" height="36" loading="lazy"><div><p><b>Claude seat bot</b> <small>App</small></p><p role="status" data-sb-say></p></div></div>
 </div>
 <div class="sb-clock"><div class="dial" data-dial><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="face" cx="100" cy="100" r="94" />{ticks.map((a) => <path class="tick" d={a % 90 ? 'M100 14v9' : 'M100 14v16'} transform={`rotate(${a} 100 100)`} />)}<path class="arc" d="M100 100L48.040 130A60 60 0 0 1 100 40Z" /><path class="hr" data-hr d="M100 108V56" /><g class="mn" data-mn><path d="M100 114V24" /><circle cx="100" cy="36" r="13" /></g><circle class="pin" cx="100" cy="100" r="6" /></svg></div>
-<p><b data-sb-now>11:40</b><span role="status" data-sb-tell>Both seats are taken. Join the queue, then turn the clock.</span></p>
+<p><b data-sb-now>11:40</b><span role="status" data-sb-tell>Both seats are taken right now. Join the queue, and then turn the clock to 12:00.</span></p>
 <button type="button" class="btn needs-js" data-sb-turn aria-disabled="true">Turn to 12:00</button></div>
 </div>

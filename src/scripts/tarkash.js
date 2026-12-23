@@ -31,26 +31,26 @@ function choose(w){if(step)return;const k=w.dataset.k,slot=$(`[data-slot=${k}]`)
  if(old===w){slot.style.width='';slot.classList.remove('full');w.setAttribute('aria-pressed','false');delete pick[k];return seat(w,null)}
  if(old){old.setAttribute('aria-pressed','false');seat(old,null)}
  slot.style.width=w.offsetWidth+'px';slot.classList.add('full');slot.textContent=w.textContent;w.setAttribute('aria-pressed','true');pick[k]=w.dataset.v;seat(w,slot);later(180,()=>land(60));
- const n=Object.keys(pick).length;say(n<3?`${3-n} more ${n<2?'choices':'choice'}.`:'That is a whole request. The builder writes a plan from it.');if(n===3)later(850,plan)}
+ const n=Object.keys(pick).length;say(n<3?`${3-n} more ${n<2?'choices':'choice'}.`:'Your request is complete, so the builder can write a plan from it.');if(n===3)later(850,plan)}
 
 function plan(){if(R.contains(document.activeElement))line.focus({preventScroll:true});go(1);const t=TOPIC[pick.what],chosen=$$('.word').filter(w=>w.seat);$('[data-idea]').hidden=true;$('[data-work]').hidden=false;R.classList.add('working');
  for(const w of $$('.word')){const c=chosen.includes(w);w.classList.toggle('gone',!c);w.inert=true;if(c){const d=$(`[data-seat=${w.dataset.k}]`);d.innerHTML='';d.append(el('span','vh',w.textContent));d.style.height=w.offsetHeight+'px';d.style.width=w.offsetWidth+'px'}}
  for(const w of chosen)seat(w,$(`[data-seat=${w.dataset.k}]`));
- $('[data-limit]').textContent=t.limit;$('[data-name]').textContent='The builder';$('[data-state]').textContent='Simplified plan';$('[data-log]').textContent=$('[data-ask]').textContent='';
+ $('[data-limit]').textContent=t.limit;$('[data-name]').textContent='The builder';$('[data-state]').textContent='Plan';$('[data-log]').textContent=$('[data-ask]').textContent='';
  later(250,()=>bubble('it',`A small app called ${t.name}, with a chat inside. It answers from the documents you give it, for the people you named. It keeps to the limit shown here, which you approve with the plan.`));
- act('Approve the plan',build);say('Nothing is built before you agree to the plan.')}
+ act('Approve the plan',build);say('Nothing gets built until you agree to the plan.')}
 
-function build(){go(2);const t=TOPIC[pick.what];$('[data-log]').textContent='';$('[data-name]').textContent=t.name;$('[data-state]').textContent='Private preview';parts();asks();$('[data-log]').append(el('p','none',`Ask ${t.name} something.`));say('Built. Try it before anyone else does.')}
+function build(){go(2);const t=TOPIC[pick.what];$('[data-log]').textContent='';$('[data-name]').textContent=t.name;$('[data-state]').textContent='Private preview';parts();asks();$('[data-log]').append(el('p','none',`Ask ${t.name} something.`));say('It is ready, and only you can see it for now. Ask it something.')}
 function asks(){const t=TOPIC[pick.what],a=$('[data-ask]');a.textContent='';const q=el('div','chips');
- [0,1].forEach(i=>{const hi=pick.lang==='hi'||pick.lang==='both'&&i===1,[Q,A]=t[hi?'hi':'en'][i];const b=btn(Q,()=>{$('.tk-log .none')?.remove();const log=$('[data-log]');log.textContent='';bubble('me',Q,hi);later(420,()=>{bubble('it',A,hi);if(i)say('It says no: you approved that limit with the plan.');else say('It answers from the documents it was given.')})},'chip');if(hi)b.lang='hi-Latn';q.append(b)});
+ [0,1].forEach(i=>{const hi=pick.lang==='hi'||pick.lang==='both'&&i===1,[Q,A]=t[hi?'hi':'en'][i];const b=btn(Q,()=>{$('.tk-log .none')?.remove();const log=$('[data-log]');log.textContent='';bubble('me',Q,hi);later(420,()=>{bubble('it',A,hi);if(i)say('It said no, because you had set that limit in the plan.');else say('It answers only from the documents it was given.')})},'chip');if(hi)b.lang='hi-Latn';q.append(b)});
  a.append(q);if(step===2)act('Send for review',review)}
 
-function review(){go(3);asks();const s=$('[data-sec]'),p=$('[data-pub]');$('[data-review]').hidden=false;s.className='';s.textContent='Checking';p.className='';p.textContent='Waiting for a person';stamp.hidden=true;$('[data-state]').textContent='In review';say('A security review reads the app first.');settle();
- later(1300,()=>{s.textContent='Passed on its own';s.className='yes';land(50);say('Now a person has to publish it.');act('Publish it myself',mine)})}
+function review(){go(3);asks();const s=$('[data-sec]'),p=$('[data-pub]');$('[data-review]').hidden=false;s.className='';s.textContent='Checking';p.className='';p.textContent='Waiting for a person';stamp.hidden=true;$('[data-state]').textContent='In review';say('First, a security review goes through the app.');settle();
+ later(1300,()=>{s.textContent='Passed on its own';s.className='yes';land(50);say('The review is done, so now a person has to publish it.');act('Publish it myself',mine)})}
 /* Whoever asked for an app cannot publish it. The stamp does not stick. */
-function mine(b){b.remove();stamp.hidden=false;stamp.textContent='Your approval';settle();W()?.reset(stamp);if(W()){W().free(stamp,170,-620,{w:3.2});stamp.classList.add('flying')}else stamp.hidden=true;$('[data-pub]').textContent='Not you';$('[data-pub]').className='no';say('You own this app, so you cannot decide on it.');
+function mine(b){b.remove();stamp.hidden=false;stamp.textContent='Your approval';settle();W()?.reset(stamp);if(W()){W().free(stamp,170,-620,{w:3.2});stamp.classList.add('flying')}else stamp.hidden=true;$('[data-pub]').textContent='Not you';$('[data-pub]').className='no';say('You own this app, so someone else has to approve it.');
  later(700,()=>act('Let a publisher decide',live))}
-function live(b){b.remove();stamp.hidden=false;stamp.textContent='Approved';$('[data-pub]').textContent='';settle();if(W()){W().set(stamp,{land:false});W().seat(stamp,null)}stamp.classList.remove('flying');later(380,()=>{land(120);go(4);$('[data-state]').textContent='Live, limited release';$('[data-state]').classList.add('on');say('Published. It is in Limited Release for its owner.');$('[data-again]').hidden=false;asks()})}
+function live(b){b.remove();stamp.hidden=false;stamp.textContent='Approved';$('[data-pub]').textContent='';settle();if(W()){W().set(stamp,{land:false});W().seat(stamp,null)}stamp.classList.remove('flying');later(380,()=>{land(120);go(4);$('[data-state]').textContent='Live, limited release';$('[data-state]').classList.add('on');say('It is published now, in Limited Release for its owner.');$('[data-again]').hidden=false;asks()})}
 
 function reset(){run++;pick={};go(0);$('[data-idea]').hidden=false;$('[data-work]').hidden=true;$('[data-review]').hidden=true;$('[data-again]').hidden=true;R.classList.remove('working');$('[data-state]').classList.remove('on');stamp.hidden=true;stamp.classList.remove('flying');say('');
  for(const s of $$('.slot')){s.style.width='';s.classList.remove('full')}

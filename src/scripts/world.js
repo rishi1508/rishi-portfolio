@@ -91,9 +91,9 @@ function touch(A,B){const dx=A.x-B.x,dy=A.y-B.y;let nx=0,ny=0,deep=1e9;
  if(!n)meet(A,B,(A.x+B.x)/2,(A.y+B.y)/2,nx,ny,deep,grip,back);A.near=B.near=1}
 
 /* ---- hung things: signs, badges, cards. Each answers in its own way, and only by a little ---- */
-/* tilt: how far it may turn (radians). lag: how far it may trail behind the page. stiff, calm: how it comes back. at: where its nail is. */
-const HANG=[['.part,.demo h3,.train h3',{tilt:.012,lag:2.5,stiff:150,calm:19,at:'0 0'}],['.stores a,.get a,.reach a,.reach button',{tilt:.05,lag:2,stiff:210,calm:13,at:'50% -40%'}],['.rows li,.fig',{tilt:.006,lag:5,stiff:90,calm:16,at:'0 50%'}]];
-const showing=new IntersectionObserver(q=>{for(const e of q){const t=byEl.get(e.target);t.shown=e.isIntersecting;if(!t.shown&&t.lit){t.y=t.a=t.vy=t.w=0;t.lit=false;t.el.style.transform=''}}});
+/* tilt: how far it may turn (radians). lag: how far it may trail behind the page. stiff, calm: how it comes back. at: where its nail is. text: something to read, so only a hand moves it, not the page. */
+const HANG=[['.part,.demo h3,.train h3',{tilt:.012,lag:2.5,stiff:150,calm:19,at:'0 0'}],['.stores a,.get a,.reach a,.reach button',{tilt:.05,lag:2,stiff:210,calm:13,at:'50% -40%'}],['.rows li,.fig',{tilt:.006,lag:5,stiff:90,calm:16,at:'0 50%',text:true}]];
+const showing=new IntersectionObserver(q=>{for(const e of q){const t=byEl.get(e.target);t.shown=e.isIntersecting;if(!t.shown&&t.lit){t.y=t.a=t.vy=t.w=0;t.lit=false;t.el.style.transform=t.el.style.willChange=''}}});
 function hang(){for(const [q,k] of HANG)for(const e of document.querySelectorAll(q)){let t=byEl.get(e);if(!t){if(e.closest('[data-tight]'))continue;t={el:e,k,y:0,a:0,vy:0,w:0,shown:false};byEl.set(e,t);hung.push(t);e.style.transformOrigin=k.at;showing.observe(e)}const r=e.getBoundingClientRect();t.x0=r.left-L.left;t.x1=r.right-L.left;t.y0=r.top-L.top-t.y;t.y1=r.bottom-L.top-t.y;t.o=t.x0+(k.at[0]==='5'?r.width/2:0)}}
 
 /* ---- once a frame ---- */
@@ -108,7 +108,7 @@ onFrame((dt,_,ahead=0)=>{
  const hx=P.x,hy=P.y,hvy=P.on&&!P.busy?clamp((hy-(P.wy??hy))/Math.max(dt,.008),-1500,1500):0;P.wy=P.on?hy:undefined;
  for(const t of hung){if(!t.shown)continue;const k=t.k;if(hvy&&hx>t.x0&&hx<t.x1&&hy>t.y0&&hy<t.y1)t.w+=clamp((hx-t.o)/(t.x1-t.x0),-1,1)*hvy*k.tilt*dt*2.2;if(!t.lit&&!t.w&&!t.vy)continue;
   for(let q=0;q<n;q++){t.vy+=(-k.stiff*t.y-k.calm*1.5*t.vy)*h;t.w+=(-k.stiff*t.a-k.calm*t.w)*h;t.y+=t.vy*h;t.a+=t.w*h}t.y=clamp(t.y,-k.lag,k.lag);t.a=clamp(t.a,-k.tilt,k.tilt);
-  if(Math.abs(t.y)+Math.abs(t.a)*200>.05||Math.abs(t.vy)+Math.abs(t.w)*200>1.5){busy=true;t.lit=true;t.el.style.transform=T(0,t.y,t.a)}else{t.y=t.a=t.vy=t.w=0;t.lit=false;t.el.style.transform=''}}
+  if(Math.abs(t.y)+Math.abs(t.a)*200>.05||Math.abs(t.vy)+Math.abs(t.w)*200>1.5){busy=true;if(!t.lit){t.lit=true;t.el.style.willChange='transform'}t.el.style.transform=T(0,t.y,t.a)}else{t.y=t.a=t.vy=t.w=0;t.lit=false;t.el.style.transform=t.el.style.willChange=''}}
  top=1e9;low=-1e9;for(const b of heap)if(b.mode==='free'&&!lost(b)){top=Math.min(top,b.y);low=Math.max(low,b.y)}
  act=bodies.filter(live);moved=0;for(const b of act)b.li=near(b.x,b.y);
  for(const b of bodies){if(!b.shown)continue;
@@ -125,7 +125,7 @@ onFrame((dt,_,ahead=0)=>{
  mess(moved>0);return busy});
 /* A page that starts or stops carries the single things on it along, like a tray. Panels and text stay as they are. */
 onScroll(a=>{if(!ready||Math.abs(a)<40)return;const k=clamp(a,-1500,1500);
- for(const t of hung)if(t.shown){t.vy-=k*.012*t.k.lag;t.w+=k*t.k.tilt*.006*(t.x0%2<1?1:-1)}
+ for(const t of hung)if(t.shown&&!t.k.text){t.vy-=k*.012*t.k.lag;t.w+=k*t.k.tilt*.006*(t.x0%2<1?1:-1)}
  for(const b of bodies)if(b.shown){if(b.mode==='home'){if(!b.land&&!b.own&&b.el.dataset.snug===undefined&&b.y+L.top>-80&&b.y+L.top<innerHeight+80){b.vy-=k*.06;b.w+=k*.0007*(b.wd%2<1?1:-1)}}else if(b.mode==='free'&&Math.abs(k)>120&&live(b)){up(b);if(a<0)b.vy=Math.min(b.vy,Math.max(b.vy+k*.22,b.stay?-260:-500));b.w=clamp(b.w+k*.0007,-2,2)}}});
 
 /* ---- hands ---- */

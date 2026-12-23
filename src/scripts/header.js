@@ -1,11 +1,11 @@
 /* The header is the start of the page's one line. It runs along the lower edge and turns down into the page wherever the page's line comes up to it.
    A bead on it slides to the section you are in. Everything above the line has the right colour of the section below. */
-import {L,onFrame,onMeasure,wake,still} from './water.js';
-const bar=document.querySelector('.bar'),svg=bar.querySelector('.cord'),[fill,thread,rope]=svg.querySelectorAll('path'),bead=svg.querySelector('g'),meta=document.querySelector('meta[name=theme-color]'),
+import {L,clamp,onFrame,onMeasure,wake,still} from './water.js';
+const bar=document.querySelector('.bar'),cv=bar.querySelector('.cord'),g2=cv.getContext('2d'),meta=document.querySelector('meta[name=theme-color]'),
  links=[...bar.querySelectorAll('nav a')].map(a=>({a,to:document.getElementById(a.hash.slice(1))?.closest('main>section')})),
  E=62;                                   // where the line runs: 2 px above the lower edge, as it is 4 px thick
-let W=0,R=28,vh=0,end=0,now,tone,old='',x=-14,v=0;
-function measure(){W=bar.clientWidth;R=W<720?20:28;vh=innerHeight;end=vh-L.H;
+let W=0,R=28,vh=0,end=0,now,tone,old='',x=-14,v=0,dpr=1,fade=0,ink={};
+function measure(){W=bar.clientWidth;R=W<720?20:28;vh=innerHeight;end=vh-L.H;dpr=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*dpr);cv.height=100*dpr;
  for(const l of links){const r=l.a.getBoundingClientRect();l.x=r.width?r.left+r.width/2:null;l.y=l.to?l.to.offsetTop:1e9}
  old='';draw(0,true)}
 const f=n=>n.toFixed(1);
@@ -19,14 +19,15 @@ function meets(){const e=Math.max(.5,E-L.top),out=[],at=i=>[L.X[i]+L.NX[i]*L.U[i
 function draw(dt,all){
  const top=-L.top;
  /* the section under the lower edge gives the colours; the switch happens as its own edge arrives, so nothing is ever half and half */
- let t='hero';for(const b of L.bands)if(b.a<=top+65)t=b.s.dataset.tone;
- if(t!==tone||all){tone=t;bar.dataset.tone=t;meta.content=getComputedStyle(bar).backgroundColor}
+ let t='hero';for(const b of L.bands)if(b.a<=top+68)t=b.s.dataset.tone;
+ if(t!==tone||all){tone=t;bar.dataset.tone=t;const c=getComputedStyle(bar);meta.content=c.backgroundColor;ink={bg:c.backgroundColor,on:c.color,rope:getComputedStyle(cv).color};old=''}
  let c=null;for(const l of links)if(l.x!==null&&l.y<=top+64+vh*.3)c=l;if(end<0&&L.top<=end+2)c=links.at(-1); // the last section is shorter than the screen, so its top never gets there
  if(c!==now){now?.a.removeAttribute('aria-current');c?.a.setAttribute('aria-current','true');now=c}
  /* a spring without overshoot, so a new target in the middle of the way is taken without a jump */
  const to=c?c.x:-14;let go=false;
  if(!dt||still.matches){x=to;v=0}else if(Math.abs(to-x)>.2||Math.abs(v)>4){const w=22,n=x-to,k=Math.exp(-w*dt),m=v+w*n;x=to+(n+m*dt)*k;v=(v-w*m*dt)*k;go=true}else{x=to;v=0}
- bar.classList.toggle('away',L.top<56);
+ /* over the open field the line goes on as a thin thread */
+ const want=L.top<56?.45:0;if(!dt)fade=want;else if(fade!==want){fade+=clamp(want-fade,-dt*3,dt*3);go=true}
  let r='',g=`M-9 -9V${E}`,s=-9,left=true;const m=meets();
  /* the bead is heavy enough to pull the line down a little */
  const sag=(a,b)=>a<x-30&&b>x+30?`H${f(x-30)}C${f(x-13)} ${E} ${f(x-13)} ${E+3} ${f(x)} ${E+3}S${f(x+13)} ${E} ${f(x+30)} ${E}`:'';
@@ -39,8 +40,11 @@ function draw(dt,all){
   else{const h=sag(s,W)+`H${W+9}`;r+=(s<0?`M-9 ${E}`:'')+h;g+=h}
   left=!left}
  const on=/C/.test(r)&&m.some((p,i)=>i%2===0&&x+30<Math.min(p.x,p.bx)-R&&x-30>(i?m[i-1].x+R:-9))||m.length%2===0&&x-30>(m.at(-1)?.x??-9);
- if(r+x!==old){old=r+x;rope.setAttribute('d',r);fill.setAttribute('d',g+`V-9z`);bead.setAttribute('transform',`translate(${f(x)} ${on?E+3:E})`)}
+ const is=r+f(x)+fade;if(is!==old){old=is;g2.setTransform(dpr,0,0,dpr,0,0);g2.clearRect(0,0,W,100);
+  g2.fillStyle=ink.bg;g2.fill(new Path2D(g+'V-9z'));
+  if(fade){g2.globalAlpha=fade;g2.fillStyle=ink.on;g2.fillRect(0,E-1,W,2);g2.globalAlpha=1}
+  g2.lineWidth=4;g2.lineCap='round';g2.strokeStyle=ink.rope;g2.stroke(new Path2D(r));
+  g2.beginPath();g2.arc(x,on?E+3:E,6,0,7);g2.fillStyle=ink.bg;g2.fill();g2.strokeStyle=ink.on;g2.stroke()}
  return go}
-thread.setAttribute('d',`M-9 ${E}H9999`);
 onFrame(dt=>draw(dt,!dt));onMeasure(measure);addEventListener('resize',measure);document.fonts?.ready.then(measure);
 measure();bar.classList.add('live');wake();

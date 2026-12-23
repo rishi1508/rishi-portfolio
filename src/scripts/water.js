@@ -7,7 +7,7 @@ export const GAP=6;const                  // px between points
  TIP=12,NEAR=52,LEAN=7,STEP=1/240;       // pointer radius; where the line starts to notice it; how far it leans; one step of time, the same on every screen
 /* L holds the live arrays: rest position, normal, displacement along it, its speed. YL and YH are the running lowest and highest rest heights. */
 export const L={N:0,W:0,H:0,lo:0,hi:0,X:0,Y:0,NX:0,NY:0,U:0,V:0,top:0,left:0};
-let F,YL,YH,X,Y,NX,NY,U,V,N=0,W=0,H=0,lo=0,hi=0,twin,bands=[],y00=0;
+let F,YL,YH,X,Y,NX,NY,U,V,N=0,W=0,H=0,lo=0,hi=0,twin,two=false,bands=[],y00=0;
 const steps=[],frames=[],measured=[];export const onStep=f=>steps.push(f),onFrame=f=>frames.push(f),onMeasure=f=>measured.push(f);
 /* One canvas, taller than the screen, carries the left field and the line. It scrolls with the page and only the stretch that moved is drawn again. */
 const cv=document.createElement('canvas'),g=cv.getContext('2d');cv.className='water';cv.setAttribute('aria-hidden','true');page.prepend(cv);let dpr=1,wy=0,wh=0,d0=1e9,d1=-1e9;
@@ -30,7 +30,7 @@ function measure(){
  dpr=Math.min(devicePixelRatio||1,2);wh=Math.min(H,Math.ceil(innerHeight*2.5));cv.width=Math.round(W*dpr);cv.height=Math.round(wh*dpr);cv.style.cssText=`width:${W}px;height:${wh}px`;wy=-1;range();draw(0,true);for(const f of measured)f()}
 /* The colours of each stretch, read from the page. */
 const probe=document.createElement('i');probe.style.cssText='position:absolute;background:var(--left);color:var(--rope);border-color:var(--right)';
-function tint(){for(const b of bands){b.s.append(probe);const c=getComputedStyle(probe);b.left=c.backgroundColor;b.rope=c.color;b.right=c.borderTopColor}probe.remove()}
+function tint(){for(const b of bands){b.s.append(probe);const c=getComputedStyle(probe);b.left=c.backgroundColor;b.rope=c.color;b.right=c.borderTopColor}probe.remove();two=!!twin&&getComputedStyle(twin).color!==getComputedStyle(twin.parentElement).color}
 const paint=()=>{if(!N)return;tint();draw(0,true);for(const f of frames)f(0,true)};new MutationObserver(paint).observe(document.documentElement,{attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);
 /* First point whose running height reaches y. */
 const first=(A,y)=>{let l=0,r=N-1;while(l<r){const m=l+r>>1;A[m]<y?l=m+1:r=m}return l};
@@ -39,14 +39,16 @@ const first=(A,y)=>{let l=0,r=N-1;while(l<r){const m=l+r>>1;A[m]<y?l=m+1:r=m}ret
 function trace(p,a,b,k){let px=X[a]+NX[a]*(U[a]+V[a]*k),py=Y[a]+NY[a]*(U[a]+V[a]*k);p.lineTo(px,py);for(let i=a+1;i<=b;i++){if(i<b&&F[i]&&!U[i]&&!U[i-1]&&!U[i+1])continue;const u=U[i]+V[i]*k,x=X[i]+NX[i]*u,y=Y[i]+NY[i]*u;p.quadraticCurveTo(px,py,(px+x)/2,(py+y)/2);px=x;py=y}p.lineTo(px,py)}
 /* The canvas follows in big steps, long before its edge comes into view. */
 function follow(){const t=-L.top,z=t+innerHeight,m=innerHeight*.3;if(wy>=0&&(t>wy+m||!wy)&&(z<wy+wh-m||wy+wh>=H))return false;const y=clamp(Math.round(t-(wh-innerHeight)/2),0,Math.max(0,H-wh));if(y===wy)return false;wy=y;cv.style.transform=`translateY(${y}px)`;return true}
-let k0=0;
-function draw(k,all){k0=k;all=follow()||all;let a=1e9,z=-1e9;for(let i=lo;i<=hi;i++)if(U[i]>.04||U[i]<-.04){const y=Y[i];if(y<a)a=y;if(y>z)z=y}
+let k0=0,m0=0;
+function draw(k,all){k0=k;all=follow()||all;let a=1e9,z=-1e9,m=0;for(let i=lo;i<=hi;i++)if(U[i]>.04||U[i]<-.04){const y=Y[i],u=Math.abs(U[i]+V[i]*k);if(y<a)a=y;if(y>z)z=y;if(u>m)m=u}
  /* what moved now, and what moved in the last picture */
  let p=all?wy:Math.min(a,d0),q=all?wy+wh:Math.max(z,d1);d0=a;d1=z;if(p>q)return;p=Math.max(wy,Math.floor((p-96-wy)*dpr)/dpr+wy);q=Math.min(wy+wh,Math.ceil((q+96-wy)*dpr)/dpr+wy);if(p>=q)return;
- const s=Math.max(0,first(YH,p-160)-1),e=Math.min(N-1,first(YL,q+160)+1),line=new Path2D,field=new Path2D;trace(line,s,e,k);field.moveTo(-40,Y[s]);trace(field,s,e,k);field.lineTo(-40,Y[e]);
- g.setTransform(dpr,0,0,dpr,0,-wy*dpr);g.lineWidth=4;g.clearRect(0,p,W,q-p);
- for(const b of bands){const y0=Math.max(p,b.a),y1=Math.min(q,b.b+1);if(y0>=y1)continue;g.save();g.beginPath();g.rect(0,y0,W,y1-y0);g.clip();g.fillStyle=b.left;g.fill(field);g.strokeStyle=b.rope;g.stroke(line);g.restore()}
- if(twin&&p<twin.offsetHeight&&twin.offsetWidth)nick()}
+ const far=Math.max(m,m0)+12;m0=m;const s=Math.max(0,first(YH,p-160)-1),e=Math.min(N-1,first(YL,q+160)+1),line=new Path2D,field=new Path2D;trace(line,s,e,k);field.moveTo(-40,Y[s]);trace(field,s,e,k);field.lineTo(-40,Y[e]);
+ /* only as wide as the line has moved */
+ let l=0,w=W;if(!all){l=W;w=0;for(let i=s;i<=e;i++){const x=X[i];if(x<l)l=x;if(x>w)w=x}l=Math.max(0,Math.floor((l-far)*dpr)/dpr);w=Math.min(W,Math.ceil((w+far)*dpr)/dpr)-l;if(w<=0)return}
+ g.setTransform(dpr,0,0,dpr,0,-wy*dpr);g.lineWidth=4;g.clearRect(l,p,w,q-p);
+ for(const b of bands){const y0=Math.max(p,b.a),y1=Math.min(q,b.b+1);if(y0>=y1)continue;g.save();g.beginPath();g.rect(l,y0,w,y1-y0);g.clip();g.fillStyle=b.left;g.fill(field);g.strokeStyle=b.rope;g.stroke(line);g.restore()}
+ if(twin&&(two||all)&&p<twin.offsetHeight&&twin.offsetWidth)nick()}
 /* The part of the name on the right of the line has its own ink at night. */
 function nick(){const b=Math.min(N-1,first(YL,twin.offsetHeight+60));let d='';for(let i=0;i<=b;i++){if(i&&i<b&&F[i]&&!U[i]&&!U[i-1]&&!U[i+1])continue;const u=U[i]+V[i]*k0+2;d+=(d?'L':'M')+(X[i]+NX[i]*u).toFixed(1)+' '+(Y[i]+NY[i]*u).toFixed(1)}twin.style.clipPath=`path("${d}L${W} ${Y[b]}L${W} 0Z")`}
 /* Only the part on screen, and a little beyond, is worked out. */

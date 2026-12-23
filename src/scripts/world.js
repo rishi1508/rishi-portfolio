@@ -32,9 +32,9 @@ function refresh(){
 /* ---- the laws ---- */
 const push=(b,rx,ry,jx,jy)=>{if(b.sleep)return;b.vx+=jx*b.im;b.vy+=jy*b.im;b.w+=(rx*jy-ry*jx)*b.ii};
 const up=b=>{if(slow&&b.tame&&b.sleep)return;b.sleep=false;b.still=b.nap=b.load=0},rouse=()=>{for(const b of act)up(b)};
-/* The line only moves within 240px of the screen: nothing may lean on it further out. The pile in the opening sleeps and wakes as one. */
+/* The line only moves within 240px of the screen: nothing may lean on it further out. The pile in the opening sleeps and wakes as one, and it only moves while the line under its lowest name does. */
 let heap=[],top=0,low=0;
-const within=(a,z)=>a>-L.top-130&&z<-L.top+innerHeight+130,live=b=>b.shown&&(b.mode==='free'||b.mode==='held')&&(b.mode==='held'||!b.sleep&&Math.abs(b.y+L.top-innerHeight/2)<innerHeight*2||(b.stay&&!lost(b)?within(top,low):within(b.y,b.y)));
+const within=(a,z)=>a>-L.top-130&&z<-L.top+innerHeight+130,live=b=>b.shown&&(b.mode==='free'||b.mode==='held')&&(b.mode==='held'||(b.stay&&!lost(b)?within(b.sleep?top:low,low):!b.sleep&&Math.abs(b.y+L.top-innerHeight/2)<innerHeight*2||within(b.y,b.y)));
 /* An opening name that has left the bend. */
 const lost=b=>Math.abs(b.y-b.hy)>innerHeight*.45||!b.tame&&(b.side!==b.s0||b.x<L.W*(innerWidth<720?.05:.13));
 const away=y=>y+L.top<-60||y+L.top>innerHeight+60;
@@ -52,7 +52,7 @@ const lean=b=>{b.under=[];for(let k=0;k<nh;k++){const c=hits[k],o=c.A===b&&c.ny<
 const speed=c=>{const {A,B}=c;let x=A.vx-A.w*c.ay,y=A.vy+A.w*c.ax;if(B){x-=B.vx-B.w*c.by;y-=B.vy+B.w*c.bx}c.vt=y*c.nx-x*c.ny;return x*c.nx+y*c.ny-(c.i<0?0:A.side*L.V[c.i])};
 function solve(c){const {A,B,nx,ny}=c;let j=(c.want-speed(c))*c.mn,o=c.jn;c.jn=Math.max(0,o+j);j=c.jn-o;let t=-c.vt*c.mt;const q=c.jt,m=c.grip*c.jn;c.jt=clamp(q+t,-m,m);t=c.jt-q;const x=nx*j-ny*t,y=ny*j+nx*t;push(A,c.ax,c.ay,x,y);if(B)push(B,c.bx,c.by,-x,-y);else if(c.i>=0){const V=L.V,i=c.i,g=-A.side*j;V[i]+=g*.5;V[i-1]+=g*.25;V[i+1]+=g*.25}}
 onStep(h=>{
- if(!ready||!act.length)return;const {X,Y,NX,NY,U,V}=L;nh=0;
+ if(!ready||!(act=act.filter(live)).length)return;const {X,Y,NX,NY,U,V}=L;nh=0;
  for(const b of act){const m=b.mat;b.lean=(b.near||b.touch)&&!held(b);b.l=1e9;b.r=-1e9;b.touch=0;b.near=0; // lean: held on one side only, so it still has to tip over
   if(!b.sleep){b.vy+=G*h;const q=1-m.air*h;b.vx*=q;b.vy*=q;b.w*=1-(b.mode==='held'?m.spin+3:m.spin)*h;
    if(m===MAT.paper&&b.mode==='free'&&b.vy>120){b.t=(b.t||b.wd)+h;b.vx+=Math.sin(b.t*7)*420*h;b.w+=Math.cos(b.t*7)*5*h}}
@@ -177,8 +177,8 @@ tidy.onclick=()=>{if(!out)return;for(const b of bodies)if(b.mode==='slide'){b.to
 const world=window.World={info,refresh,splashAt,
  /* Seat a loose thing in a slot (or send it home with no slot). The layout is read once, in the next frame, however many are seated. */
  seat(el,slot){const b=byEl.get(el);if(!b)return;b.seat=slot||null;home(b);stale=true;wake()},
- /* Let a thing go, with a push. firm: the skin will hold it. through: it goes through at the first touch. */
- free(el,vx=0,vy=0,o={}){refresh();const b=byEl.get(el);if(!b||!b.shown)return;const i=near(b.x,b.y);b.side=(b.x-L.X[i])*L.NX[i]+(b.y-L.Y[i])*L.NY[i]>0?1:-1;b.mode='free';b.land=false;b.vx+=vx;b.vy+=vy;b.w+=o.w||0;rouse();up(b);wake()},
+ /* Let a thing go, with a push. firm: the skin will hold it. through: it goes through at the first touch. An opening name starts in the bend, also when the line there is out of view. */
+ free(el,vx=0,vy=0,o={}){refresh();const b=byEl.get(el);if(!b||!b.shown)return;const i=near(b.x,b.y);b.side=!b.tame&&(b.x-L.X[i])*L.NX[i]+(b.y-L.Y[i])*L.NY[i]>0?1:-1;b.mode='free';b.land=false;b.vx+=vx;b.vy+=vy;b.w+=o.w||0;rouse();up(b);wake()},
  set(el,o){const b=byEl.get(el)||body(el);Object.assign(b,o);up(b);wake()},
  kick(el,vy,w=0){const t=byEl.get(el);if(t){t.vy+=vy*1.6;t.w+=w;wake()}},
  reset(el,slot){const b=byEl.get(el);if(b){b.seat=slot||null;b.mode='home';b.land=false;b.x=b.hx;b.y=b.hy;b.a=b.vx=b.vy=b.w=0;b.li=0;b.touch=0;up(b);wake()}},

@@ -62,7 +62,7 @@ export const splash=(i,v,w=22)=>{const n=Math.ceil(w*3/GAP);for(let j=Math.max(l
 /* The skin gives way, snaps back and rings. */
 export function cross(i,dir,sp){const k=clamp((sp-150)/1500,0,1);splash(i,dir*(170+720*k),30+8*k);if(k>.3)splash(i,dir*1100*k,8);P.mute=.28+.2*k}
 function touchSkin(dt){
- if(!P.on)return false;const x=P.cx-L.left,y=P.cy-L.top,mv=Math.hypot(x-P.x,y-P.y)/dt;P.sp+=(mv-P.sp)*Math.min(1,dt*22);const ox=P.x,oy=P.y;P.x=x;P.y=y;P.mute-=dt;
+ if(!P.on)return false;if(running&&!P.busy){P.x=P.cx-L.left;P.y=P.cy-L.top;P.side=0;P.press=false;P.sp=0;return false}const x=P.cx-L.left,y=P.cy-L.top,mv=Math.hypot(x-P.x,y-P.y)/dt;P.sp+=(mv-P.sp)*Math.min(1,dt*22);const ox=P.x,oy=P.y;P.x=x;P.y=y;P.mute-=dt;
  if(P.busy){P.side=0;P.press=false;return false}
  const i=near(x,y),dx=x-X[i],dy=y-Y[i],d=dx*NX[i]+dy*NY[i],off=Math.abs(dx*NY[i]-dy*NX[i]);
  if(off>30){P.side=0;P.press=false;return false}
@@ -100,11 +100,13 @@ document.documentElement.addEventListener('pointerleave',e=>{if(e.pointerType!==
 addEventListener('touchstart',e=>{const t=e.touches[0];Object.assign(P,{on:true,touch:true,side:0,press:false,cx:t.clientX,cy:t.clientY,x:t.clientX-L.left,y:t.clientY-L.top,sp:0});wake()},{passive:true});
 addEventListener('touchmove',e=>{P.cx=e.touches[0].clientX;P.cy=e.touches[0].clientY;wake()},{passive:true});
 for(const n of ['touchend','touchcancel'])addEventListener(n,()=>{P.on=P.press=false;P.side=0;wake()},{passive:true});
-/* Scrolling makes it sway: the slanted parts lag behind, the straight parts only a little. */
+/* While the page runs, nothing on it moves by itself, so the browser has only the scrolling to do. As it comes to a stop, the line and what hangs on the page swing once, as hard as the page was fast a moment ago. */
 const scrolls=[];export const onScroll=f=>scrolls.push(f);
-let sy=scrollY,sv=0;
-/* Once a frame: how fast the page is running now, and what the change does to the things on it. */
-function ride(dt){const y=scrollY,v=clamp((y-sy)/dt,-4000,4000),go=y!==sy;sy=y;if(go)range();if(!go&&!sv)return false;const a=clamp((v-sv)*(1-Math.exp(-dt*42)),-900,900);sv+=a;if(!go&&Math.abs(sv)<8)sv=0;const k=a*2;for(let i=lo;i<=hi;i++)V[i]+=k*(NY[i]*.07+.014*Math.sin(Y[i]/170));for(const f of scrolls)f(k,dt);return true}
+let sy=scrollY,pk=0,idle=0;export let running=false;
+function ride(dt){const y=scrollY,v=clamp((y-sy)/dt,-4000,4000);if(y!==sy){sy=y;idle=0;running=true;range()}else if(!running)return false;else idle+=dt;
+ pk*=Math.exp(-dt*4);if(Math.abs(v)>Math.abs(pk))pk=v;if(idle<.14)return true;
+ const a=-clamp(pk*.5,-900,900);running=false;pk=0;P.side=0;if(Math.abs(a)<60)return true;
+ const k=a*1.6;for(let i=lo;i<=hi;i++)V[i]+=k*(NY[i]*.07+.014*Math.sin(Y[i]/170))*4;for(const f of scrolls)f(a*2,dt);return true}
 addEventListener('scroll',()=>{if(!N)return;if(still.matches){sy=scrollY;range();draw(0);for(const f of frames)f(0,true)}else wake()},{passive:true});
 /* Keyboard focus moving to the other side sends a small ripple. */
 let fs=0;document.addEventListener('focusin',e=>{if(!e.target.matches(':focus-visible'))return;requestAnimationFrame(()=>{range();const b=e.target.getBoundingClientRect(),x=b.left+b.width/2-L.left,y=b.top+b.height/2-L.top,i=near(x,y),s=(x-X[i])*NX[i]+(y-Y[i])*NY[i]>0?1:-1;if(fs&&s!==fs&&!still.matches){splash(i,s*520,20);wake()}fs=s})});

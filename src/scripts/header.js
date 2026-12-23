@@ -12,9 +12,9 @@ const f=n=>n.toFixed(1);
 /* Every place where the page's line meets the header, from left to right, with a few points of it below. */
 function meets(){const e=Math.max(.5,E-L.top),out=[],at=i=>[L.X[i]+L.NX[i]*L.U[i],L.Y[i]+L.NY[i]*L.U[i]];
  for(let i=Math.max(0,L.lo-1);i<L.hi;i++){const a=L.Y[i]-e,b=L.Y[i+1]-e;if(a>0===b>0)continue;
-  const s=b>0?1:-1,q=[];let j=b>0?i+1:i,y=0;const [x0]=at(j);
-  for(;j>=0&&j<L.N;j+=s){const p=at(j),d=p[1]-e;if(d<y-.01)break;y=d;q.push([p[0]+L.NX[j]*3,p[1]+L.top+L.NY[j]*3]);if(d>=R)break}
-  const l=at(Math.min(L.N-1,Math.max(0,j)));out.push({x:x0,bx:l[0],by:Math.max(E+.1,l[1]+L.top),q})}
+  const s=b>0?1:-1,q=[];let j=b>0?i+1:i,y=0,l=at(j);const o=at(i),w=at(i+1),x0=o[0]+(w[0]-o[0])*clamp((e-o[1])/((w[1]-o[1])||1),0,1);
+  for(;j>=0&&j<L.N;j+=s){let p=at(j),d=p[1]-e;if(d<y-.01)break;if(d>=R){const o=at(j-s),t=(e+R-o[1])/((p[1]-o[1])||1);p=[o[0]+(p[0]-o[0])*t,e+R];d=R}y=d;l=p;q.push([p[0]+L.NX[j]*3,p[1]+L.top+L.NY[j]*3]);if(d>=R)break}
+  out.push({x:x0,bx:l[0],by:Math.max(E+.1,l[1]+L.top),q})}
  return out.sort((p,q)=>p.x-q.x)}
 function draw(dt,all){
  const top=-L.top;

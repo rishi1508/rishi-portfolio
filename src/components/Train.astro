@@ -1,10 +1,12 @@
 ---
-/* Vyaam, one exercise: tick a set and the rest runs; change the weight and the plates on the bar follow. Seven plates, each once a side. */
-const plates = [[25, 'r', 7, 26], [20, 'b', 7, 24], [15, 'y', 7, 21], [10, 'g', 7, 18], [5, 'w', 6, 16], [2.5, 'p', 4, 14], [1.25, 's', 4, 12]] as const;
+/* Vyaam, one exercise: tick a set and the rest runs; change the weight and the plates on the bar follow, or load the bar by hand and the weight follows.
+   Seven pairs of plates. --h height, --w thickness, --x what is already on the sleeve, --s the side (1 right, -1 left), --o in front or behind in the rack. */
+const plates = [[25, 'r', 7, 22], [20, 'b', 7, 20], [15, 'y', 7, 18], [10, 'g', 7, 16], [5, 'w', 6, 14], [2.5, 'p', 4, 12], [1.25, 's', 4, 11]] as const;
+const on: Record<number, number> = { 20: 0, 2.5: 22, 1.25: 36 };
 ---
 <div class="tr app-ui" data-far data-tr data-tight data-edge>
-<div class="tr-stage" aria-hidden="true"><div class="tr-bar"><i class="tr-grip"></i><i class="tr-stop"></i><i class="tr-sleeve"></i><i class="tr-end" data-tr-end></i>{plates.map(([kg, , h, w]) => <i class="tr-slot" data-slot={kg} style={`--h:${h};--w:${w}`}></i>)}<span>Barbell 20 kg</span></div>
-<div class="tr-rack">{plates.map(([kg, c, h, w]) => <i class={`tr-p k-${c}`} data-loose data-snug data-weight="3" data-kg={kg} style={`--h:${h};--w:${w}`}><b>{kg}</b></i>)}<i class="tr-floor" data-edge></i></div></div>
+<div class="tr-stage"><div class="tr-bar" aria-hidden="true"><div class="tr-steel"><i class="tr-grip"></i>{[1, -1].map((s) => <><i class="tr-sleeve" style={`--s:${s}`}></i><i class="tr-stop" style={`--s:${s}`}></i></>)}</div>{[1, -1].map((s) => <i class="tr-end" data-tr-end style={`--s:${s}`}></i>)}<span>Barbell 20 kg</span></div>
+<div class="tr-rack" role="toolbar" aria-label="Plates">{plates.map(([kg, c, h, w], i) => <div class={`tr-cell k-${c}`} data-cell={kg} style={`--h:${h};--w:${w};--i:${i}`}><button type="button" tabindex={i ? -1 : 0} aria-label={kg in on ? `Take the ${kg} kg plate off` : `Put the ${kg} kg plate on both sides`}><b aria-hidden="true">{kg}</b></button>{[1, -1].map((s) => <i class:list={['tr-p', { on: kg in on, two: s < 0 }]} aria-hidden="true" data-loose data-snug data-mat="steel" data-weight="3" style={`--s:${s};--o:${-s};--x:${on[kg] ?? 0}`}><b>{kg}</b></i>)}</div>)}<i class="tr-floor" data-edge></i></div></div>
 <div class="tr-log"><header><b>Squat</b><span data-tr-n>1/3 sets</span></header>
 <div class="tr-set"><div role="group" aria-label="Weight"><span>Weight (kg)</span><p><button type="button" data-tr-d="-2.5" aria-label="2.5 kg less">−</button><output data-tr-kg>67.5</output><button type="button" data-tr-d="2.5" aria-label="2.5 kg more">+</button></p></div>
 <p class="tr-side">Load per side<b data-tr-side>20 + 2.5 + 1.25</b></p></div>

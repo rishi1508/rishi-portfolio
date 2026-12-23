@@ -44,7 +44,7 @@ const siteUrl = 'https://rishi1508.github.io/rishi-portfolio/';
     <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
     <link rel="manifest" href={`${base}manifest.json`} />
     <link rel="alternate" type="text/plain" href={`${base}llms.txt`} title="Plain text profile for AI agents" />
-    <meta name="theme-color" content="#DCE9E6" />
+    <meta name="theme-color" content="#F6CB3A" />
 
     <link rel="preload" href={`${base}fonts/bricolage-display.woff2`} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={`${base}fonts/literata-text.woff2`} as="font" type="font/woff2" crossorigin />
@@ -73,6 +73,8 @@ const siteUrl = 'https://rishi1508.github.io/rishi-portfolio/';
         var t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
       } catch (e) {}
+      /* Preview only: ?portrait=2 shows the second portrait. */
+      if (/[?&]portrait=2\b/.test(location.search)) document.documentElement.dataset.portrait = '2';
     </script>
 
     <script is:inline type="application/ld+json" set:html={JSON.stringify({
@@ -90,7 +92,7 @@ const siteUrl = 'https://rishi1508.github.io/rishi-portfolio/';
   </head>
   <body>
 <a class="skip" href={`${base}#vyaam`}>Skip to the projects</a>
-<header class="bar"><nav aria-label="Main"><a href={`${base}#vyaam`}>Vyaam</a><a href={`${base}#work`}>At work</a><a href={`${base}#more`}>More</a><a class="hide-s" href={`${base}#approach`}>How I build</a><a href={`${base}#contact`}>Contact</a></nav><div><button class="tidy needs-js" data-tidy aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6.500v6.500H4zM4 14h6.500v6.500H4zM14 14h6.500v6.500H14z"/><path class="tip" d="M14 4h6.500v6.500H14z"/></svg><span>Tidy up</span></button><button class="needs-js" data-theme-btn><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg></button></div></header>
+<header class="bar" data-tone="hero"><i class="bend" aria-hidden="true"></i><svg class="cord" aria-hidden="true"><path class="f"/><path class="t"/><path class="r"/><g><circle r="6"/></g></svg><nav aria-label="Main"><a href={`${base}#vyaam`}>Vyaam</a><a href={`${base}#work`}>At work</a><a href={`${base}#more`}>More</a><a class="hide-s" href={`${base}#approach`}>How I build</a><a href={`${base}#contact`}>Contact</a></nav><div><button class="tidy needs-js" data-tidy aria-disabled="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6.500v6.500H4zM4 14h6.500v6.500H4zM14 14h6.500v6.500H14z"/><path class="tip" d="M14 4h6.500v6.500H14z"/></svg><span>Tidy up</span></button><button class="needs-js" data-theme-btn><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></svg></button></div></header>
 <slot />
 <script>
   import '../scripts/theme.js';

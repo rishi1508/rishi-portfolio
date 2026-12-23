@@ -14,6 +14,8 @@ import LandRegistry from '../components/LandRegistry.astro';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/'), icon = `${base}icons/`;
 /* The opening's projects, heaviest first. */
 const all = [['vyaam', 'Vyaam', 'vyaam.svg'], ['tarkash', 'Tarkash', 'tarkash.svg'], ['devops-bot', 'DevOps Bot', 'devops-bot-144.webp'], ['tenanthub', 'TenantHub', 'tenanthub.svg'], ['seat-bot', 'Claude seat bot', 'seat-bot-144.webp'], ['audithub', 'AuditHub', 'audithub.svg'], ['agentrykit', 'AgentryKit', 'agentrykit.svg'], ['centient', 'Centient', 'centient.svg'], ['land-registry', 'Land registry', 'land-registry.svg']];
+/* The stops on the line behind him, oldest first. Every one is told in the section it leads to. */
+const stops = [['recognition', '', 'College in Jodhpur'], ['recognition', 'June 2025', 'WonderLend Hubs'], ['vyaam', 'January 2026', 'Started Vyaam'], ['devops-bot', 'May 2026', 'DevOps Bot'], ['vyaam', 'October 2026', 'Vyaam on Google Play'], ['vyaam', 'November 2026', 'App Store and a new role']];
 const neck = '.5 .07 .2 .38 s;.07 .93 .74 1 h';
 const alt = 'Rishi Mishra in a white t-shirt and glasses, looking to his right.';
 /* d and n: the course of the line on wide screens and on phones (see lib/course). */
@@ -46,9 +48,9 @@ const work = [
 <main data-page>
 <section class="hero" id="top" data-tone="hero"><Course d=".66 .66" n={neck} /><Course d=".66 .045 0 1 h" n=".93 .07 0 1 h" at="end" />
 <h1 class="name">Rishi Mishra</h1>
-<div class="hum" style={`--neck:${polygon(neck).replace(/([\d.]+)% ([\d.]+%)/g, 'calc($1% + 2px) $2')}`}><div class="name" data-clip aria-hidden="true">Rishi Mishra</div><div class="photo"><img src={`${base}rishi-cutout-540.webp`} srcset={`${base}rishi-cutout-300.webp 300w,${base}rishi-cutout-540.webp 540w`} sizes="(max-width:719px) 61vw,29vw" width="540" height="944" alt={alt} fetchpriority="high"></div></div>
 <div class="claim"><p class="role">Forward Deployed Engineer at WonderLend Hubs</p><p class="lede">I build AI agents and internal tools. I sit with the people who will be using them, understand how they do that work today, and keep changing the tool until it is actually useful to them.</p>
 <ul class="heap" data-heap aria-label="Projects">{all.map(([id, name, img]) => <li><a href={`#${id}`} data-loose><img src={icon + img} alt="" width="40" height="40">{name}</a></li>)}</ul></div>
+<div class="hum" style={`--neck:${polygon(neck).replace(/([\d.]+)% ([\d.]+%)/g, 'calc($1% + 2px) $2')}`}><div class="name" data-clip aria-hidden="true">Rishi Mishra</div><nav class="path" data-path aria-label="My path so far"><svg aria-hidden="true"><path /></svg><ol>{stops.map(([to, when, what]) => <li><a href={`#${to}`}><b>{what}</b>{when && <span>{when}</span>}</a></li>)}</ol></nav><div class="photo"><img src={`${base}rishi-cutout-540.webp`} srcset={`${base}rishi-cutout-300.webp 300w,${base}rishi-cutout-540.webp 540w`} sizes="(max-width:719px) 61vw,29vw" width="540" height="944" alt={alt} fetchpriority="high"></div></div>
 </section>
 
 <section class="pl vy" id="vyaam" data-tone="vyaam" aria-labelledby="own"><Course d=".045 .5 0 1 h" n=".07 .93 0 1 h" />
@@ -106,7 +108,7 @@ const work = [
 <script>
   import '../scripts/play.js';
   /* The engine loads after the first screen is up, or as soon as someone moves. */
-  let on=false;const go=()=>{if(!on){on=true;import('../scripts/world.js').then(()=>{import('../scripts/header.js');import('../scripts/portrait.js')})}},idle=()=>'requestIdleCallback' in window?requestIdleCallback(go,{timeout:900}):setTimeout(go,200);
+  let on=false;const go=()=>{if(!on){on=true;import('../scripts/world.js').then(()=>{import('../scripts/header.js');import('../scripts/portrait.js');import('../scripts/path.js')})}},idle=()=>'requestIdleCallback' in window?requestIdleCallback(go,{timeout:900}):setTimeout(go,200);
   for(const e of ['pointermove','touchstart','scroll','keydown'])addEventListener(e,go,{once:true,passive:true});
   document.readyState==='complete'?idle():addEventListener('load',idle);
 </script>

@@ -5,7 +5,7 @@ const bar=document.querySelector('.bar'),svg=bar.querySelector('.cord'),[fill,th
  links=[...bar.querySelectorAll('nav a')].map(a=>({a,to:document.getElementById(a.hash.slice(1))?.closest('main>section')})),
  E=62;                                   // where the line runs: 2 px above the lower edge, as it is 4 px thick
 let W=0,R=28,vh=0,end=0,now,tone,old='',x=-14,v=0;
-function measure(){W=bar.clientWidth;R=W<720?20:28;vh=innerHeight;end=L.H+64-vh;
+function measure(){W=bar.clientWidth;R=W<720?20:28;vh=innerHeight;end=vh-L.H;
  for(const l of links){const r=l.a.getBoundingClientRect();l.x=r.width?r.left+r.width/2:null;l.y=l.to?l.to.offsetTop:1e9}
  old='';draw(0,true)}
 const f=n=>n.toFixed(1);
@@ -21,7 +21,7 @@ function draw(dt,all){
  /* the section under the lower edge gives the colours; the switch happens as its own edge arrives, so nothing is ever half and half */
  let t='hero';for(const b of L.bands)if(b.a<=top+65)t=b.s.dataset.tone;
  if(t!==tone||all){tone=t;bar.dataset.tone=t;meta.content=getComputedStyle(bar).backgroundColor}
- let c=null;for(const l of links)if(l.x!==null&&l.y<=top+64+vh*.3)c=l;if(L.H>vh&&scrollY>=end-2)c=links.at(-1);
+ let c=null;for(const l of links)if(l.x!==null&&l.y<=top+64+vh*.3)c=l;if(end<0&&L.top<=end+2)c=links.at(-1); // the last section is shorter than the screen, so its top never gets there
  if(c!==now){now?.a.removeAttribute('aria-current');c?.a.setAttribute('aria-current','true');now=c}
  /* a spring without overshoot, so a new target in the middle of the way is taken without a jump */
  const to=c?c.x:-14;let go=false;
@@ -42,5 +42,5 @@ function draw(dt,all){
  if(r+x!==old){old=r+x;rope.setAttribute('d',r);fill.setAttribute('d',g+`V-9z`);bead.setAttribute('transform',`translate(${f(x)} ${on?E+3:E})`)}
  return go}
 thread.setAttribute('d',`M-9 ${E}H9999`);
-onFrame(draw);onMeasure(measure);addEventListener('resize',measure);document.fonts?.ready.then(measure);
+onFrame(dt=>draw(dt,!dt));onMeasure(measure);addEventListener('resize',measure);document.fonts?.ready.then(measure);
 measure();bar.classList.add('live');wake();

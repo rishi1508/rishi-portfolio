@@ -13,14 +13,14 @@ const kick=(v,w)=>W()?.kick(app,v,w);
 function choose(){state('ask');bar(ask);tell.textContent='How long do you need the seat?';$('[data-sb-join]').focus({preventScroll:true})}
 function join(){state('queue');bar(wait);put(me,hole('q'));qt.textContent=`${len()}m Standard, next available`;$('[data-sb-cancel]').textContent=`Cancel queue (${len()}m Standard)`;$('[data-sb-time]').textContent=`12:00 to ${end()}`;later(260,()=>kick(60,.003));
  speak(`You’re in the queue for a Claude Standard seat. You’ll be assigned automatically when a seat becomes free. Session will last ${len()}m once assigned.`);tell.textContent='Bilal’s turn ends at 12:00.';turn.focus({preventScroll:true})}
-function leave(){run++;state('start');bar(open);put(me,null);qt.textContent='Nobody is waiting';mins=40;hands();speak(`Your queue request for a Claude Standard seat (${len()}m) has been cancelled.`);tell.textContent=START;$('[data-sb-queue]').focus({preventScroll:true})}
+function leave(){run++;dial.classList.remove('turning');state('start');bar(open);put(me,null);qt.textContent='Nobody is waiting';mins=40;hands();speak(`Your queue request for a Claude Standard seat (${len()}m) has been cancelled.`);tell.textContent=START;$('[data-sb-queue]').focus({preventScroll:true})}
 /* Twelve o'clock: one tag drops out of its seat, the next one takes the seat. */
 function noon(){if(at!=='queue')return;state('noon');mins=60;hands();const a=tag('a');row('a').classList.add('over');row('me').classList.remove('off');bar(null);kick(110,.006);
  if(W()){W().free(a,150,-260,{w:2.5});back(a)}
  later(420,()=>{put(me,hole('me'));qt.textContent='Nobody is waiting';later(300,()=>{state('mine');row('me').classList.add('in');kick(130,-.006);const r=hole('me').getBoundingClientRect();W()?.splashAt(r.right+60,r.top,520);speak(`Claude Standard seat has been assigned to you for 22 October, 12:00 to ${end()}.`);tell.textContent='Bilal’s turn ended, so the seat came to you.';turn.textContent='Start again'})})}
 function again(){run++;state('start');mins=40;hands();row('a').classList.remove('over');row('me').classList.remove('in');row('me').classList.add('off');put(tag('a'),null);put(me,null);bar(open);qt.textContent='Nobody is waiting';speak('');tell.textContent=START;turn.textContent='Turn to 12:00';$('[data-sb-queue]').focus({preventScroll:true})}
 $('[data-sb-queue]').onclick=choose;$('[data-sb-join]').onclick=join;$('[data-sb-cancel]').onclick=leave;
-turn.onclick=()=>{if(at==='mine')return again();if(at==='queue'){dial.classList.add('run');mins=60;hands();later(720,()=>{dial.classList.remove('run');noon()})}else if(at==='start'||at==='ask')tell.textContent='You need to join the queue first.'};
+turn.onclick=()=>{if(at==='mine')return again();if(at==='queue'){dial.classList.add('turning');mins=60;hands();later(720,()=>{dial.classList.remove('turning');noon()})}else if(at==='start'||at==='ask')tell.textContent='You need to join the queue first.'};
 /* The minute hand can be turned by hand. */
 let grip=false;const ang=e=>{const r=dial.getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI};
 dial.onpointerdown=e=>{if(at!=='queue'){if(at==='start'||at==='ask')tell.textContent='You need to join the queue first.';return}grip=true;dial.setPointerCapture(e.pointerId);dial.classList.add('held');e.preventDefault()};

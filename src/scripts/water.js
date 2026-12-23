@@ -139,7 +139,7 @@ function ride(dt){const y=scrollY,v=clamp((y-sy)/dt,-4000,4000);if(y!==sy){sy=y;
  const k=a*1.6;for(let i=lo;i<=hi;i++)V[i]+=k*(NY[i]*.07+.014*Math.sin(Y[i]/170))*4;for(const f of scrolls)f(a*2,dt);return true}
 addEventListener('scroll',()=>{if(!N)return;if(still.matches){sy=scrollY;range();draw(0);for(const f of frames)f(0,true)}else wake()},{passive:true});
 /* Keyboard focus moving to the other side sends a small ripple. */
-let fs=0;document.addEventListener('focusin',e=>{if(!e.target.matches(':focus-visible'))return;requestAnimationFrame(()=>{range();const b=e.target.getBoundingClientRect(),x=b.left+b.width/2-L.left,y=b.top+b.height/2-L.top,i=near(x,y),s=(x-X[i])*NX[i]+(y-Y[i])*NY[i]>0?1:-1;if(fs&&s!==fs&&!still.matches){splash(i,s*520,20);wake()}fs=s})});
+let fs=0;document.addEventListener('focusin',e=>{if(!N||!e.target.matches(':focus-visible'))return;requestAnimationFrame(()=>{range();const b=e.target.getBoundingClientRect(),x=b.left+b.width/2-L.left,y=b.top+b.height/2-L.top,i=near(x,y),s=(x-X[i])*NX[i]+(y-Y[i])*NY[i]>0?1:-1;if(fs&&s!==fs&&!still.matches){splash(i,s*520,20);wake()}fs=s})});
 
 let mt=0;const again=()=>{clearTimeout(mt);mt=setTimeout(()=>{if(page.clientWidth!==W||page.scrollHeight!==H||wh<Math.min(H,innerHeight*1.6))measure()},60)};
 still.addEventListener('change',()=>{U.fill(0);V.fill(0);draw(0,true)});

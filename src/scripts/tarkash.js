@@ -1,5 +1,5 @@
 /* Tarkash demo. A small app goes: words, plan, build and try, security review, another person publishes. All answers are written here, nothing is sent. */
-const R=document.querySelector('[data-builder]'),$=s=>R.querySelector(s),$$=s=>[...R.querySelectorAll(s)],W=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?null:window.World,stamp=$('[data-stamp]');
+const R=document.querySelector('[data-builder]'),$=s=>R.querySelector(s),$$=s=>[...R.querySelectorAll(s)],W=()=>matchMedia('(prefers-reduced-motion:reduce),(forced-colors:active)').matches?null:window.World,stamp=$('[data-stamp]');
 const TOPIC={
  leave:{name:'Leave helper',limit:'Never share anyone’s salary or another person’s leave.',
   en:[['How do I apply for leave?','Open the leave page, pick your dates and add a reason. Your manager gets it for approval.'],['How many leaves does my teammate have left?','I can’t share another person’s leave details. I can explain the leave policy or help with your own question. For anything else, please ask HR.']],

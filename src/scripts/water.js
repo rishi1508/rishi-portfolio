@@ -1,6 +1,6 @@
 /* One line for the whole page: one chain of points, one simulation. Both colour fields, the line and everything that rests on it use it. */
 const page=document.querySelector('[data-page]');
-export const still=matchMedia('(prefers-reduced-motion:reduce)');
+export const still=matchMedia('(prefers-reduced-motion:reduce),(forced-colors:active)');
 export const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export const GAP=6;const                  // px between points
  SPEED=640,PULL=500,DRAG=6.5,THICK=60,   // how fast a wave runs; how hard the line wants home; how soon it settles; smooths tiny zigzags
@@ -109,5 +109,5 @@ let fs=0;document.addEventListener('focusin',e=>{if(!e.target.matches(':focus-vi
 
 let mt=0;const again=()=>{clearTimeout(mt);mt=setTimeout(()=>{if(page.clientWidth!==W||page.scrollHeight!==H||wh<Math.min(H,innerHeight*1.6))measure()},60)};
 still.addEventListener('change',()=>{U.fill(0);V.fill(0);draw(0,true)});
-export function start(){document.documentElement.classList.add('js-line');measure();new ResizeObserver(again).observe(page);addEventListener('resize',again);document.fonts?.ready.then(again)}
+export function start(){if(matchMedia('(forced-colors:active)').matches)return;document.documentElement.classList.add('js-line');measure();new ResizeObserver(again).observe(page);addEventListener('resize',again);document.fonts?.ready.then(again)}
 export const splashAt=(cx,cy,v)=>{if(still.matches||!N)return;range();splash(near(cx-L.left,cy-L.top),v);wake()};

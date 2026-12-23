@@ -1,5 +1,5 @@
 /* TenantHub demo. Two groups of parts drop into the holes, one check at the end finds the empty one, and the repair brings the missing piece. */
-const $=s=>document.querySelector(s),still=matchMedia('(prefers-reduced-motion:reduce)'),W=()=>still.matches?null:window.World;
+const $=s=>document.querySelector(s),still=matchMedia('(prefers-reduced-motion:reduce),(forced-colors:active)'),W=()=>still.matches?null:window.World;
 const box=$('[data-th]'),side=$('[data-th-side]'),go=$('[data-th-go]'),name=$('[data-th-name]'),big=$('[data-th-big]'),say=$('[data-th-say]'),cmp=$('[data-th-cmp]'),rows=$('[data-th-rows]'),count=$('[data-th-count]'),title=$('[data-th-title]');
 const li=k=>box.querySelector(`[data-p=${k}]`),part=k=>li(k).querySelector('.th-part'),bit=k=>li(k).querySelector('.th-bit');
 const FIRST=['key','file','mail'],THEN=['db','msg','time','pin','lock','log'],ALL=['key','db','file','mail','msg','time','pin','lock','log'];

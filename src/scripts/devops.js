@@ -1,5 +1,5 @@
 /* DevOps Bot demo. The bot makes its own list of checks; the visitor only guesses. It can look through the line, not reach through it. */
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],still=matchMedia('(prefers-reduced-motion:reduce)'),W=()=>still.matches?null:window.World;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],still=matchMedia('(prefers-reduced-motion:reduce),(forced-colors:active)'),W=()=>still.matches?null:window.World;
 const log=$('[data-thread]'),fix=$('[data-fix]'),who=$('[data-who]'),tell=$('[data-tellsys]'),prompt=$('[data-prompt]'),choices=$('[data-choices]'),parts=$('[data-parts]'),now=$('[data-now]'),sys=$('[data-system]'),slack=$('[data-slack]'),bot=$('.sl-side img').src;
 const CASE={
  pay:{q:'why are payments failing?',metric:'Failed payments a minute',bad:46,good:1,key:1,parts:[['Error logs','Timeouts since 10:58'],['Recent changes','One, at 10:58'],['Other services','All fine']],

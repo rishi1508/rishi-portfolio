@@ -1,5 +1,5 @@
 /* Vyaam: the set, the rest and the plates. Change the kilos and the plates follow; move a plate and the kilos follow. */
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],still=matchMedia('(prefers-reduced-motion:reduce)'),W=()=>still.matches?null:window.World;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],still=matchMedia('(prefers-reduced-motion:reduce),(forced-colors:active)'),W=()=>still.matches?null:window.World;
 const box=$('[data-tr]'),sets=[...$('[data-tr-sets]').children],out=$('[data-tr-kg]'),side=$('[data-tr-side]'),rest=$('[data-tr-rest]'),fill=$('[data-tr-fill]'),word=$('[data-tr-word]'),time=$('[data-tr-time]'),keys=rest.querySelector('div'),say=$('[data-tr-say]'),ends=$$('[data-tr-end]'),rail=$('.tr-bar'),steel=$('.tr-steel'),rack=$('.tr-rack');
 const KG=[25,20,15,10,5,2.5,1.25],BAR=20,LO=BAR,HI=BAR+2*KG.reduce((a,k)=>a+k),FULL=180,FAST=30; // the rest runs 30 times faster than in the app
 /* A pair of plates. e: the one on the right and the one on the left. s: two places on each sleeve, one in use and one to move to. x: how far out each sits. */

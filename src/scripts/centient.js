@@ -22,9 +22,10 @@ function ok(){if(card.classList.contains('off'))return;const i=cur;vis(card,fals
  if(i)step('done',`${rs(180)} went into ${CAT[cat]}.`,'Open the total');else{step('second',`${rs(240)} went into ${CAT[cat]}. Another payment has come in.`,'Read the next one');later(420,()=>arrive(1))}
  go.focus({preventScroll:true})}
 function takeBack(){undo(false);const i=1;put(chip[i],$('[data-ct-at]'));where[i]=-1;totals();ask(i);step('ask','That is undone, and the payment is waiting for you again.');later(330,()=>vis(chip[i],false));$('[data-ct-ok]').focus({preventScroll:true})}
-/* The sheet: the payments behind a total, or the list of categories. */
-const rise=(t,p,html,x)=>{undo(false);from=document.activeElement;$('[data-ct-st]').textContent=t;$('[data-ct-sum]').textContent=p;$('[data-ct-list]').innerHTML=html;$('[data-ct-x]').textContent=x;sheet.classList.add('on');sheet.setAttribute('aria-hidden',false);$('[data-ct-st]').focus({preventScroll:true});app.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce),(forced-colors:active)').matches?'auto':'smooth'})};
-const lower=()=>{if(!sheet.classList.contains('on'))return;sheet.classList.remove('on');sheet.setAttribute('aria-hidden',true);(from&&from.isConnected&&!from.classList.contains('off')?from:go.classList.contains('off')?say:go).focus({preventScroll:true})};
+/* The sheet: the payments behind a total, or the list of categories. What it covers cannot be reached meanwhile. */
+const cover=v=>$$('.ct-need,.ct-rows').forEach(e=>e.inert=v);
+const rise=(t,p,html,x)=>{undo(false);from=document.activeElement;$('[data-ct-st]').textContent=t;$('[data-ct-sum]').textContent=p;$('[data-ct-list]').innerHTML=html;$('[data-ct-x]').textContent=x;sheet.classList.add('on');cover(true);sheet.setAttribute('aria-hidden',false);$('[data-ct-st]').focus({preventScroll:true});app.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce),(forced-colors:active)').matches?'auto':'smooth'})};
+const lower=()=>{if(!sheet.classList.contains('on'))return;sheet.classList.remove('on');cover(false);sheet.setAttribute('aria-hidden',true);(from&&from.isConnected&&!from.classList.contains('off')?from:go.classList.contains('off')?say:go).focus({preventScroll:true})};
 function open(c){const l=[...where.flatMap((x,i)=>x===c?[['Corner Cafe',AMT[i],'22 Dec']]:[]).reverse(),...OLD[c]];
  if(at==='done')step('done','This is what you see when you open a category total: the payments behind it.','Start again');
  rise(`${CAT[c]} · December`,`${rs(total(c))} from ${l.length} entries · adds up ✓`,l.map(([n,a,d])=>`<li><span>${n}<small>${d} 2026 · Payment</small></span><b>${rs(a)}</b></li>`).join(''),'Close')}

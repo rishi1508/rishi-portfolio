@@ -27,8 +27,8 @@ const gone = (p: any) => `<path class="gone" d="${p.pd}"/>`;
 <svg class="defs" width="0" height="0" aria-hidden="true"><defs set:html={defs} /></svg>
 <div class="th-tray"><p><b data-th-title>Acme’s setup</b><span class="needs-js" data-th-count>9 empty places</span><span class="no-js">9 parts</span></p>
 <ul>{P.map((p) => <li data-p={p.id}><div class="th-hole"><svg viewBox="0 0 100 100" aria-hidden="true" set:html={hole(p) + (p.pd ? gone(p) : '')} />
-{p.pd && <i class="th-bit" data-loose data-snug data-weight="2" style={`left:${p.box[0]}%;top:${p.box[1]}%;width:${p.box[2]}%;height:${p.box[3]}%`}><svg viewBox={p.box.join(' ')} aria-hidden="true"><use href={`#th-p-${p.id}`} /></svg></i>}
-<i class="th-part" data-loose data-snug><svg viewBox="0 0 100 100" aria-hidden="true"><use href={`#th-${p.id}`} /></svg></i></div><span>{p.name}</span></li>)}</ul></div>
+{p.pd && <i class="th-bit" data-loose data-mat="wood" data-snug data-weight="2" style={`left:${p.box[0]}%;top:${p.box[1]}%;width:${p.box[2]}%;height:${p.box[3]}%`}><svg viewBox={p.box.join(' ')} aria-hidden="true"><use href={`#th-p-${p.id}`} /></svg></i>}
+<i class="th-part" data-loose data-mat="wood" data-snug><svg viewBox="0 0 100 100" aria-hidden="true"><use href={`#th-${p.id}`} /></svg></i></div><span>{p.name}</span></li>)}</ul></div>
 <div class="th-side" data-th-side data-at="start">
 <div class="th-form"><div><b>Copy from</b><p class="th-src"><svg viewBox="0 0 184 148" aria-hidden="true" set:html={mini} /><span>A setup that works</span></p></div>
 <label class="needs-js"><b>New client</b><input data-th-name value="Acme" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"></label></div>

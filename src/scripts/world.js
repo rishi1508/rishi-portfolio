@@ -34,7 +34,7 @@ const push=(b,rx,ry,jx,jy)=>{if(b.sleep)return;b.vx+=jx*b.im;b.vy+=jy*b.im;b.w+=
 const up=b=>{b.sleep=false;b.still=0},rouse=()=>{for(const b of act)up(b)};
 /* The line only moves within 240px of the screen: nothing may lean on it further out. The pile in the opening sleeps and wakes as one. */
 let heap=[],top=0,low=0;
-const within=(a,z)=>a>-L.top-130&&z<-L.top+innerHeight+130,live=b=>b.shown&&b.mode!=='home'&&(b.mode==='held'||(b.stay&&!lost(b)?within(top,low):within(b.y,b.y)));
+const within=(a,z)=>a>-L.top-130&&z<-L.top+innerHeight+130,live=b=>b.shown&&b.mode!=='home'&&(b.mode==='held'||!b.sleep&&Math.abs(b.y+L.top-innerHeight/2)<innerHeight*2||(b.stay&&!lost(b)?within(top,low):within(b.y,b.y)));
 /* An opening name that has left the bend. */
 const lost=b=>Math.abs(b.y-b.hy)>innerHeight*.45||!b.tame&&(b.side!==b.s0||b.x<L.W*(innerWidth<720?.05:.13));
 const away=y=>y+L.top<-60||y+L.top>innerHeight+60;
@@ -52,7 +52,7 @@ onStep(h=>{
    if(m===MAT.paper&&b.mode==='free'&&b.vy>120){b.t=(b.t||b.wd)+h;b.vx+=Math.sin(b.t*7)*420*h;b.w+=Math.cos(b.t*7)*5*h}}
   const c=Math.cos(b.a),s=Math.sin(b.a);b.c=c;b.s=s;
   /* In the hand it hangs from the point where it was taken, and its own weight decides how closely it follows. */
-  if(b.mode==='held'){const rx=c*b.gx-s*b.gy,ry=s*b.gx+c*b.gy,f=m.hand,q=1-Math.exp(-f*3*h);let ex=(P.cx-L.left-b.x-rx)*f-(b.vx-b.w*ry),ey=(P.cy-L.top-b.y-ry)*f-(b.vy+b.w*rx);
+  if(b.mode==='held'){const rx=c*b.gx-s*b.gy,ry=s*b.gx+c*b.gy,f=m.hand,q=1-Math.exp(-f*3*h);let ex=(P.cx-L.left-b.x-rx)*f,ey=(P.cy-L.top-b.y-ry)*f;const far=Math.min(1,3000/(Math.hypot(ex,ey)||1));ex=ex*far-(b.vx-b.w*ry);ey=ey*far-(b.vy+b.w*rx);
    const xx=b.im+ry*ry*b.ii,yy=b.im+rx*rx*b.ii,xy=-rx*ry*b.ii,d=xx*yy-xy*xy;push(b,rx,ry,(yy*ex-xy*ey)/d*q,(xx*ey-xy*ex)/d*q)}
   if(b.sleep)continue;
   /* A name nobody has touched stays in the bend, whatever the pile does. Its weight sits low, so it can be read. */
@@ -80,6 +80,7 @@ onStep(h=>{
  for(const b of act){if(b.sleep){b.vx=b.vy=b.w=0;continue}
   /* Soon after its last real knock, a thing that leans on something comes to rest. */
   if(b.mode==='free'&&(b.near||b.touch)){b.age=(b.age||0)+h;const k=1-clamp((b.age-.4)*45,0,70)*h;b.vx*=k;b.vy*=k;b.w*=k;b.still=Math.abs(b.vx)+Math.abs(b.vy)<14&&Math.abs(b.w)<.25?b.still+h:0;if(b.still>.25)b.sleep=true}else{b.age=b.still=0}
+  const v=Math.hypot(b.vx,b.vy),top=b.mode==='held'?3200:1900;if(v>top){b.vx*=top/v;b.vy*=top/v}b.w=clamp(b.w,-16,16); // nothing is ever hit harder than a hand can throw
   b.x+=b.vx*h;b.y+=b.vy*h;b.a+=b.w*h}});
 /* Two boxes meet along the axis on which they overlap least, at every point where one is inside the other. */
 const reach=(b,x,y)=>Math.abs(b.wd*(b.c*x+b.s*y))/2+Math.abs(b.ht*(b.c*y-b.s*x))/2;
@@ -134,13 +135,14 @@ addEventListener('pointerdown',e=>{if(e.button||still.matches||!ready)return;con
  const g=e.pointerType==='mouse'&&e.target.closest?.('[data-tight=grab]');if(g){const t=byEl.get(g);grab={t,x:e.clientX,y:e.clientY,id:e.pointerId};t.held=true;t.px=t.py=t.pa=0;P.busy=true;e.preventDefault();g.classList.add('held')}});
 addEventListener('pointermove',e=>{if(!grab||e.pointerId!==grab.id)return;const dx=e.clientX-grab.x,dy=e.clientY-grab.y,b=grab.b;
  if(grab.t){const q=Math.hypot(dx,dy)||1,k=4.4*Math.tanh(q/160)/q;grab.t.px=dx*k;grab.t.py=dy*k;const r=grab.t.el.getBoundingClientRect();grab.t.pa=clamp(((e.clientX-r.left)/r.width-.5)*dy*.00004,-.006,.006);wake();return}
- P.cx=e.clientX;P.cy=e.clientY;
+ P.cx=e.clientX;P.cy=e.clientY;(grab.way||(grab.way=[])).push([e.timeStamp,e.clientX,e.clientY]);
  if(!grab.far&&Math.hypot(dx,dy)>6){grab.far=true;const c=Math.cos(b.a),s=Math.sin(b.a),rx=grab.x-L.left-b.x,ry=grab.y-L.top-b.y;b.gx=c*rx+s*ry;b.gy=-s*rx+c*ry;if(b.mode==='home'){const i=near(b.x,b.y);b.side=(b.x-L.X[i])*L.NX[i]+(b.y-L.Y[i])*L.NY[i]>0?1:-1}b.mode='held';rouse();up(b);b.land=b.tame=false;b.seat=null;b.el.classList.add('held');b.el.dispatchEvent(new CustomEvent('lift'));try{b.el.setPointerCapture(e.pointerId)}catch{}}
  wake()},{passive:true});
-const drop=e=>{if(!grab||e.pointerId!==grab.id)return;const {b,t,far}=grab;grab=null;P.busy=false;P.side=0;P.mute=.3;if(e.pointerType==='touch')P.on=false;
+const drop=e=>{if(!grab||e.pointerId!==grab.id)return;const {b,t,far,way:grabbed=[]}=grab;grab=null;P.busy=false;P.side=0;P.mute=.3;if(e.pointerType==='touch')P.on=false;
  if(t){t.held=false;t.el.classList.remove('held');wake();return}
  if(!far)return;b.el.classList.remove('held');b.mode='free';b.quietClick=true;setTimeout(()=>b.quietClick=false,250);
- const v=Math.hypot(b.vx,b.vy);if(v>2600){b.vx*=2600/v;b.vy*=2600/v}
+ /* It leaves with the speed the hand had in the last tenth of a second, never more. */
+ const way=grabbed.filter(q=>e.timeStamp-q[0]<100),q=way[0],t0=q?Math.max(16,e.timeStamp-q[0]):1,hand=way.length>1?Math.hypot(e.clientX-q[1],e.clientY-q[2])/t0*1000:0,v0=Math.hypot(b.vx,b.vy),v=Math.min(v0,1900,hand);b.vx*=v/(v0||1);b.vy*=v/(v0||1);b.w=clamp(b.w*v/(v0||1),-12,12);
  const ev=new CustomEvent('drop',{detail:{x:b.x+L.left,y:b.y+L.top,v},cancelable:true});if(b.el.dispatchEvent(ev)&&!b.stay&&v<700&&Math.hypot(b.x-b.hx,b.y-b.hy)<70)b.mode='home';rouse();up(b);wake()};
 for(const n of ['pointerup','pointercancel'])addEventListener(n,drop);
 /* A throw is not a click. */

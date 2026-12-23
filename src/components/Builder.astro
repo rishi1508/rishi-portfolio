@@ -14,11 +14,11 @@ const steps = ['Idea', 'Plan', 'Build & try', 'Review', 'Live'];
 <p class="tk-hint no-js">You can try this one if JavaScript is turned on. A request starts with words like these.</p>
 <p class="tk-hint needs-js" data-hint>Pick up the words and drop them into the sentence, or just press them.</p>
 </div>
-<div class="tk-words">{words.map(([k, label, list]) => <div role="group" aria-label={label as string}>{(list as string[][]).map(([v, t]) => <button type="button" class="word" data-loose data-k={k} data-v={v} aria-pressed="false">{t}</button>)}</div>)}</div>
+<div class="tk-words">{words.map(([k, label, list]) => <div role="group" aria-label={label as string}>{(list as string[][]).map(([v, t]) => <button type="button" class="word" data-loose data-mat="wood" data-k={k} data-v={v} aria-pressed="false">{t}</button>)}</div>)}</div>
 <div class="tk-work" data-work hidden>
 <aside><h4>The request</h4><dl><div><dt>For</dt><dd data-seat="who"></dd></div><div><dt>Lets them</dt><dd data-seat="what"></dd></div><div><dt>Speaks</dt><dd data-seat="lang"></dd></div></dl>
 <h4>What must never be shown or saved</h4><p class="tk-limit" data-limit></p>
-<ul class="tk-review" data-review hidden><li><span>Security review</span><b data-sec>Checking</b></li><li class="pub"><span>Publisher</span><b data-pub>Waiting for a person</b><em class="stamp" data-loose data-stamp data-weight="2" hidden>Approved</em></li></ul></aside>
+<ul class="tk-review" data-review hidden><li><span>Security review</span><b data-sec>Checking</b></li><li class="pub"><span>Publisher</span><b data-pub>Waiting for a person</b><em class="stamp" data-loose data-mat="steel" data-stamp data-weight="2" hidden>Approved</em></li></ul></aside>
 <div class="tk-chat"><header data-part><b data-name>The builder</b><span class="pill" data-state>Plan</span></header>
 <div class="tk-log" data-log data-part></div>
 <div class="tk-ask" data-ask data-part></div></div>

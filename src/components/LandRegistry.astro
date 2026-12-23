@@ -7,6 +7,6 @@ const rec = [['Owner', 'Meera'], ['For sale', 'Meera'], ['Asked by', 'Arjun'], [
 <div class="lr-who a" data-lr-from><b>Meera</b><i class="lr-slot" data-lr-start></i></div>
 <div class="lr-who b" data-lr-to><b>Arjun</b><i class="lr-slot"><i class="deed" data-loose data-snug data-weight="1.2" data-lr-deed>Plot 14</i></i></div>
 <p class="lr-own">Owner: <b data-lr-owner>Arjun</b></p></div>
-<ol class="lr-chain">{rec.map(([t, n], i) => <li data-lr-cell={i}><i class="lr-over" data-lr-over></i><i class="lr-low" data-lr-low></i><div class="blk" data-loose data-snug data-weight="1.4" data-blk={i}><b>{t}</b><span data-lr-name>{n}</span><small>Seal <em data-lr-seal>····</em></small><small>After <em data-lr-after>····</em></small></div></li>)}</ol>
+<ol class="lr-chain">{rec.map(([t, n], i) => <li data-lr-cell={i}><i class="lr-over" data-lr-over></i><i class="lr-low" data-lr-low></i><div class="blk" data-loose data-mat="steel" data-snug data-weight="1.4" data-blk={i}><b>{t}</b><span data-lr-name>{n}</span><small>Seal <em data-lr-seal>····</em></small><small>After <em data-lr-after>····</em></small></div></li>)}</ol>
 <div class="lr-tell"><p role="status" tabindex="-1" data-lr-say>Every record has the seal of the one before it, so if someone changes an old record, the chain breaks and everyone can see it.</p><button type="button" class="needs-js" data-lr-go>Approve the transfer</button></div>
 </div>

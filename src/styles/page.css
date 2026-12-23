@@ -5,8 +5,8 @@
 :root{--side:clamp(1rem,4vw,4.5rem);--in:clamp(1.25rem,3vw,3.5rem);--x:clamp(7.5rem,18svh,11rem)}
 main{position:relative;overflow:clip}main>section{position:relative;background:var(--left);color:var(--onleft)}a{color:inherit}
 .tone-more,[data-tone=more]{--left:light-dark(#DCE9E6,#04212A)}
-/* The living line: fields under the text, the line itself over it. */
-.water{position:absolute;inset:0;pointer-events:none;overflow:clip;z-index:1}.skin{z-index:3}.water svg{position:absolute;left:0;contain:strict;max-width:none}.defs{position:absolute}
+/* The living line: over the picture, under the text. The page itself has the right colour, the canvas lays the left one over it. */
+.water{position:absolute;inset:0 auto auto 0;pointer-events:none;z-index:1;max-width:none}.js-line main>section{background:var(--right)}
 /* The same line at rest, without scripts. */
 .cross,.run{position:absolute;pointer-events:none}.cross{inset:0 0 auto;width:100%;max-width:none;height:var(--x)}.hero .cross{height:var(--p)}.hero .run{top:var(--p)}.hero .end{top:auto;bottom:0;height:var(--e)}.cross .fill{fill:var(--right)}.cross .ln{fill:none;stroke:var(--rope);stroke-width:4}.run{inset:var(--x) 0 0;background:var(--right);border-left:4px solid var(--rope);margin-left:-2px}.js-line :is(.cross,.run){visibility:hidden}
 @media (max-width:719px){.wide{display:none}}@media (min-width:720px){.narrow{display:none}}
@@ -51,4 +51,4 @@ main{position:relative;overflow:clip}main>section{position:relative;background:v
 .bar .tidy{margin:0;padding:0 .5rem}.bar .tidy span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @media (max-width:374px){.bar a{font-size:.875rem;padding-inline:.3rem}.bar button{padding-inline:.3rem}}
 @media (forced-colors:active){.hum,.water,.cross,.run{display:none!important}}
-@media print{.water,.cross,.run,.bar,.needs-js,.hum,.tidy{display:none!important}main>section{background:none;color:#000;--onleft:#000;--onright:#000;min-height:0!important}.hero{display:block}.hero .name{position:static;font-size:40pt}.claim,.g{padding:4mm 0}.g{display:block}.L,.R{padding:0}.pic{max-width:9cm}.g>*{break-inside:avoid}}
+@media print{.water,.cross,.run,.bar,.needs-js,.hum,.tidy{display:none!important}main>section{background:none!important;color:#000;--onleft:#000;--onright:#000;min-height:0!important}.hero{display:block}.hero .name{position:static;font-size:40pt}.claim,.g{padding:4mm 0}.g{display:block}.L,.R{padding:0}.pic{max-width:9cm}.g>*{break-inside:avoid}}

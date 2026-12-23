@@ -45,7 +45,7 @@ function draw(k,all){k0=k;all=follow()||all;let a=1e9,z=-1e9;for(let i=lo;i<=hi;
  let p=all?wy:Math.min(a,d0),q=all?wy+wh:Math.max(z,d1);d0=a;d1=z;if(p>q)return;p=Math.max(wy,Math.floor((p-96-wy)*dpr)/dpr+wy);q=Math.min(wy+wh,Math.ceil((q+96-wy)*dpr)/dpr+wy);if(p>=q)return;
  const s=Math.max(0,first(YH,p-160)-1),e=Math.min(N-1,first(YL,q+160)+1),line=new Path2D,field=new Path2D;trace(line,s,e,k);field.moveTo(-40,Y[s]);trace(field,s,e,k);field.lineTo(-40,Y[e]);
  g.setTransform(dpr,0,0,dpr,0,-wy*dpr);g.lineWidth=4;g.clearRect(0,p,W,q-p);
- for(const b of bands){const y0=Math.max(p,b.a),y1=Math.min(q,b.b);if(y0>=y1)continue;g.save();g.beginPath();g.rect(0,y0,W,y1-y0);g.clip();g.fillStyle=b.left;g.fill(field);g.strokeStyle=b.rope;g.stroke(line);g.restore()}
+ for(const b of bands){const y0=Math.max(p,b.a),y1=Math.min(q,b.b+1);if(y0>=y1)continue;g.save();g.beginPath();g.rect(0,y0,W,y1-y0);g.clip();g.fillStyle=b.left;g.fill(field);g.strokeStyle=b.rope;g.stroke(line);g.restore()}
  if(twin&&p<twin.offsetHeight&&twin.offsetWidth)nick()}
 /* The part of the name on the right of the line has its own ink at night. */
 function nick(){const b=Math.min(N-1,first(YL,twin.offsetHeight+60));let d='';for(let i=0;i<=b;i++){if(i&&i<b&&F[i]&&!U[i]&&!U[i-1]&&!U[i+1])continue;const u=U[i]+V[i]*k0+2;d+=(d?'L':'M')+(X[i]+NX[i]*u).toFixed(1)+' '+(Y[i]+NY[i]*u).toFixed(1)}twin.style.clipPath=`path("${d}L${W} ${Y[b]}L${W} 0Z")`}

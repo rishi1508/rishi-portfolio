@@ -46,5 +46,5 @@ function draw(dt,all){
   g2.lineWidth=4;g2.lineCap='round';g2.strokeStyle=ink.rope;g2.stroke(new Path2D(r));
   g2.beginPath();g2.arc(x,on?E+3:E,6,0,7);g2.fillStyle=ink.bg;g2.fill();g2.strokeStyle=ink.on;g2.stroke()}
  return go}
-onFrame(dt=>draw(dt,!dt));onMeasure(measure);addEventListener('resize',measure);document.fonts?.ready.then(measure);
-measure();bar.classList.add('live');wake();
+onFrame(dt=>draw(dt,!dt));onMeasure(measure);const again=()=>{if(L.N)measure()};addEventListener('resize',again);document.fonts?.ready.then(again);
+if(!matchMedia('(forced-colors:active)').matches){measure();bar.classList.add('live');wake()}

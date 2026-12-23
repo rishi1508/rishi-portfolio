@@ -1,6 +1,7 @@
 /* The picture stands a little in front of what is behind it: it shifts a few pixels with the pointer, and gives when it is pressed. */
 import {L,P,onFrame,onMeasure,wake,still} from './water.js';
 const box=document.querySelector('.photo'),img=[...box.querySelectorAll('img')].find(i=>i.offsetWidth);
+if(img){
 let x=0,y=0,z=0,vx=0,vy=0,vz=0,down=false,cx=0,cy=0,low=0,was='';
 const measure=()=>{const r=box.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top-L.top+r.height/2;low=box.closest('section').offsetHeight};
 onFrame(dt=>{
@@ -14,3 +15,4 @@ img.addEventListener('pointerdown',()=>{down=true;wake()});for(const e of ['poin
 img.addEventListener('dragstart',e=>e.preventDefault());
 still.addEventListener('change',()=>{img.style.transform=was=''});
 onMeasure(measure);measure();
+}

@@ -21,6 +21,8 @@ html{scroll-padding-top:4rem}#work,#approach{scroll-margin-top:1.5rem}.skip{z-in
 .hero{--name:min(21vw,33svh);--top:clamp(.75rem,3svh,2rem);--p:50%;--e:clamp(13rem,34svh,19rem);min-height:calc(100svh - 4rem);display:grid;grid-template-columns:66% 1fr}
 .hero .name{position:absolute;top:var(--top);left:var(--side);margin:0;font:700 min(21vw,33svh)/.9 var(--head);font-size:var(--name);font-stretch:75%;letter-spacing:-.045em;white-space:nowrap;pointer-events:none;z-index:2}
 .hum{position:absolute;inset:0;overflow:clip;z-index:2;background:var(--right);color:#0A2E38;pointer-events:none;clip-path:inset(0 0 0 calc(66% + 2px))}.hum .name{z-index:0}
+/* With the living line, the picture lies under it, so the line itself is its edge. Only the name still needs two inks. */
+.js-line .hum{clip-path:none!important;background:none;z-index:auto}.js-line .hum .name{z-index:3}.js-line .photo{z-index:0}
 /* The picture. 1: with its own background, in the frame of the line, with a flowing edge of its own where the line leaves it. 2: cut out, standing in the yellow field. --cx: his middle, always clear of the last letter. */
 .hum{--fh:calc(100svh - 4rem - var(--top) - var(--name)*.45);--w:clamp(40vw,var(--fh)*.99,62vw);--cx:max(82vw,var(--side) + var(--name)*4.05)}
 .photo{position:absolute;left:58vw;right:0;bottom:0;height:min(var(--fh),var(--w)*1.03);clip-path:var(--wave)}.photo img{position:absolute;max-width:none;height:auto;pointer-events:auto;-webkit-user-drag:none;user-select:none}.v1{position:absolute;top:0;left:calc(var(--cx) - 58vw - var(--w)*.497);width:var(--w);height:calc(var(--w)*1.25);clip-path:var(--top-wave)}.v1 img{top:2.5%;left:0;width:100%}.v2{display:none!important}

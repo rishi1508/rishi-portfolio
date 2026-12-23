@@ -30,7 +30,7 @@ function measure(){
  dpr=Math.min(devicePixelRatio||1,2);wh=Math.min(H,Math.ceil(innerHeight*2.5));cv.width=Math.round(W*dpr);cv.height=Math.round(wh*dpr);cv.style.cssText=`width:${W}px;height:${wh}px`;wy=-1;range();draw(0,true);for(const f of measured)f()}
 /* The colours of each stretch, read from the page. */
 const probe=document.createElement('i');probe.style.cssText='position:absolute;background:var(--left);color:var(--rope);border-color:var(--right)';
-function tint(){for(const b of bands){b.s.append(probe);const c=getComputedStyle(probe);b.left=c.backgroundColor;b.rope=c.color;b.right=c.borderTopColor}probe.remove();two=!!twin&&getComputedStyle(twin).color!==getComputedStyle(twin.parentElement).color}
+function tint(){for(const b of bands){b.s.append(probe);const c=getComputedStyle(probe);b.left=c.backgroundColor;b.rope=c.color;b.right=c.borderTopColor}probe.remove();two=!!twin&&getComputedStyle(twin).color!==getComputedStyle(page.querySelector('h1')).color}
 const paint=()=>{if(!N)return;tint();draw(0,true);for(const f of frames)f(0,true)};new MutationObserver(paint).observe(document.documentElement,{attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);
 /* First point whose running height reaches y. */
 const first=(A,y)=>{let l=0,r=N-1;while(l<r){const m=l+r>>1;A[m]<y?l=m+1:r=m}return l};
@@ -48,9 +48,9 @@ function draw(k,all){k0=k;all=follow()||all;let a=1e9,z=-1e9,m=0;for(let i=lo;i<
  let l=0,w=W;if(!all){l=W;w=0;for(let i=s;i<=e;i++){const x=X[i];if(x<l)l=x;if(x>w)w=x}l=Math.max(0,Math.floor((l-far)*dpr)/dpr);w=Math.min(W,Math.ceil((w+far)*dpr)/dpr)-l;if(w<=0)return}
  g.setTransform(dpr,0,0,dpr,0,-wy*dpr);g.lineWidth=4;g.clearRect(l,p,w,q-p);
  for(const b of bands){const y0=Math.max(p,b.a),y1=Math.min(q,b.b+1);if(y0>=y1)continue;g.save();g.beginPath();g.rect(l,y0,w,y1-y0);g.clip();g.fillStyle=b.left;g.fill(field);g.strokeStyle=b.rope;g.stroke(line);g.restore()}
- if(twin&&(two||all)&&p<twin.offsetHeight&&twin.offsetWidth)nick()}
+ if(twin&&(two||all)&&p<twin.offsetTop+twin.offsetHeight&&twin.offsetWidth)nick()}
 /* The part of the name on the right of the line has its own ink at night. */
-function nick(){const b=Math.min(N-1,first(YL,twin.offsetHeight+60));let d='';for(let i=0;i<=b;i++){if(i&&i<b&&F[i]&&!U[i]&&!U[i-1]&&!U[i+1])continue;const u=U[i]+V[i]*k0+2;d+=(d?'L':'M')+(X[i]+NX[i]*u).toFixed(1)+' '+(Y[i]+NY[i]*u).toFixed(1)}twin.style.clipPath=`path("${d}L${W} ${Y[b]}L${W} 0Z")`}
+function nick(){const ox=twin.offsetLeft,oy=twin.offsetTop,b=Math.min(N-1,first(YL,oy+twin.offsetHeight+60));let d='';for(let i=0;i<=b;i++){if(i&&i<b&&F[i]&&!U[i]&&!U[i-1]&&!U[i+1])continue;const u=U[i]+V[i]*k0+2;d+=(d?'L':'M')+(X[i]+NX[i]*u-ox).toFixed(1)+' '+(Y[i]+NY[i]*u-oy).toFixed(1)}twin.style.clipPath=`path("${d}L${W} ${Y[b]-oy}L${W} ${-oy}Z")`}
 /* Only the part on screen, and a little beyond, is worked out. */
 export function range(){L.top=y00-scrollY;const t=-L.top-240,b=t+innerHeight+480,ol=lo,oh=hi;lo=Math.max(1,first(YH,t)-1);hi=Math.min(N-2,first(YL,b));L.lo=lo;L.hi=hi;
  for(let i=ol;i<=oh&&i<N;i++)if(i<lo||i>hi)U[i]=V[i]=0}

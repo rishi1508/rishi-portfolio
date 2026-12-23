@@ -10,7 +10,7 @@ export const GAP=6;const                  // px between points
  SPEED=640,PULL=500,DRAG=6.5,THICK=60,   // how fast a wave runs; how hard the line wants home; how soon it settles; smooths tiny zigzags
  TIP=12,NEAR=52,LEAN=7,STEP=1/240;       // pointer radius; where the line starts to notice it; how far it leans; one step of time, the same on every screen
 /* L holds the live arrays: rest position, normal, displacement along it, its speed. YL and YH are the running lowest and highest rest heights. */
-export const L={N:0,W:0,H:0,lo:0,hi:0,X:0,Y:0,NX:0,NY:0,U:0,V:0,top:0,left:0};
+export const L={N:0,W:0,H:0,lo:0,hi:0,X:0,Y:0,NX:0,NY:0,U:0,V:0,top:0,left:0,end:0,pile:null};
 let F,YL,YH,X,Y,NX,NY,U,V,N=0,W=0,H=0,lo=0,hi=0,twin,two=false,bands=[],y00=0;
 const steps=[],frames=[],measured=[];export const onStep=f=>steps.push(f),onFrame=f=>frames.push(f),onMeasure=f=>measured.push(f);
 /* One canvas, taller than the screen, carries the left field and the line. It scrolls with the page and only the stretch that moved is drawn again. */
@@ -73,8 +73,8 @@ function draw(k,all){k0=k;all=follow()||all;/* only where the line has left its 
  if(twin&&(two||all)&&p<twin.offsetTop+twin.offsetHeight&&twin.offsetWidth)nick()}
 /* The part of the name on the right of the line has its own ink at night. */
 function nick(){const ox=twin.offsetLeft,oy=twin.offsetTop,b=Math.min(N-1,first(YL,oy+twin.offsetHeight+60));let d='';for(let i=0;i<=b;i++){if(i&&i<b&&F[i]&&!U[i]&&!U[i-1]&&!U[i+1])continue;const u=U[i]+V[i]*k0+2;d+=(d?'L':'M')+(X[i]+NX[i]*u-ox).toFixed(1)+' '+(Y[i]+NY[i]*u-oy).toFixed(1)}twin.style.clipPath=`path("${d}L${W} ${Y[b]-oy}L${W} ${-oy}Z")`}
-/* Only the part on screen, and a little beyond, is worked out. */
-export function range(){L.top=y00-scrollY;const t=-L.top-240,b=t+innerHeight+480,ol=lo,oh=hi;lo=Math.max(1,first(YH,t)-1);hi=Math.min(N-2,first(YL,b));L.lo=lo;L.hi=hi;
+/* Only the part on screen, and a little beyond, is worked out. While the pile in the opening moves and some of it shows, that reaches below its lowest name. */
+export function range(){L.top=y00-scrollY;const t=-L.top-240,e=t+innerHeight+480,p=L.pile,b=L.end=p&&p[0]<e-110?Math.max(e,p[1]+240):e,ol=lo,oh=hi;lo=Math.max(1,first(YH,t)-1);hi=Math.min(N-2,first(YL,b));L.lo=lo;L.hi=hi;
  for(let i=ol;i<=oh&&i<N;i++)if(i<lo||i>hi)U[i]=V[i]=0}
 
 /* The pointer, in page coordinates. busy: it is holding something, so it does not touch the line itself. */

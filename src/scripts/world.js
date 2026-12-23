@@ -34,7 +34,7 @@ const push=(b,rx,ry,jx,jy)=>{if(b.sleep)return;b.vx+=jx*b.im;b.vy+=jy*b.im;b.w+=
 const up=b=>{if(slow&&b.tame&&b.sleep)return;b.sleep=false;b.still=b.nap=b.load=0},rouse=()=>{for(const b of act)up(b)};
 /* The line only moves within 240px of the screen: nothing may lean on it further out. The pile in the opening sleeps and wakes as one, and it only moves while the line under its lowest name does. */
 let heap=[],top=0,low=0;
-const within=(a,z)=>a>-L.top-130&&z<-L.top+innerHeight+130,live=b=>b.shown&&(b.mode==='free'||b.mode==='held')&&(b.mode==='held'||(b.stay&&!lost(b)?within(b.sleep?top:low,low):!b.sleep&&Math.abs(b.y+L.top-innerHeight/2)<innerHeight*2||within(b.y,b.y)));
+const within=(a,z)=>a>-L.top-130&&z<-L.top+innerHeight+130,live=b=>b.shown&&(b.mode==='free'||b.mode==='held')&&(b.mode==='held'||(b.stay&&!lost(b)?(b.sleep?within(top,b.y):low>-L.top-130&&low<=L.end-110):!b.sleep&&Math.abs(b.y+L.top-innerHeight/2)<innerHeight*2||within(b.y,b.y)));
 /* An opening name that has left the bend. */
 const lost=b=>Math.abs(b.y-b.hy)>innerHeight*.45||!b.tame&&(b.side!==b.s0||b.x<L.W*(innerWidth<720?.05:.13));
 const away=y=>y+L.top<-60||y+L.top>innerHeight+60;
@@ -124,7 +124,8 @@ onFrame((dt,_,ahead=0)=>{
  for(const t of hung){if(!t.shown)continue;const k=t.k;if(hvy&&hx>t.x0&&hx<t.x1&&hy>t.y0&&hy<t.y1)t.w+=clamp((hx-t.o)/(t.x1-t.x0),-1,1)*hvy*k.tilt*dt*2.2;if(!t.lit&&!t.w&&!t.vy)continue;
   for(let q=0;q<n;q++){t.vy+=(-k.stiff*t.y-k.calm*1.5*t.vy)*h;t.w+=(-k.stiff*t.a-k.calm*t.w)*h;t.y+=t.vy*h;t.a+=t.w*h}t.y=clamp(t.y,-k.lag,k.lag);t.a=clamp(t.a,-k.tilt,k.tilt);
   if(Math.abs(t.y)+Math.abs(t.a)*200>.05||Math.abs(t.vy)+Math.abs(t.w)*200>1.5){busy=true;if(!t.lit){t.lit=true;t.el.style.willChange='transform'}t.el.style.transform=T(0,t.y,t.a)}else{t.y=t.a=t.vy=t.w=0;t.lit=false;t.el.style.transform=t.el.style.willChange=''}}
- P.frozen=false;top=1e9;low=-1e9;for(const b of heap)if(b.mode==='free'&&!lost(b)){top=Math.min(top,b.y);low=Math.max(low,b.y)}
+ P.frozen=false;top=1e9;low=-1e9;let astir=false;for(const b of heap)if(b.mode==='free'&&!lost(b)){top=Math.min(top,b.y);low=Math.max(low,b.y);astir||=!b.sleep}
+ L.pile=astir?[top,low]:null;if(astir&&low>L.end-110)range();
  act=bodies.filter(live);moved=0;for(const b of act)b.li=near(b.x,b.y);
  for(const b of bodies){if(!b.shown)continue;
   if(b.mode==='home'){for(let k=0;k<n;k++){

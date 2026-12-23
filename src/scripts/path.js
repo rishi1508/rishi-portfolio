@@ -13,15 +13,15 @@ function lay(){
   P0=W*.66,nr=name.offsetLeft+name.offsetWidth,nb=nr>P0-8?name.offsetTop+name.offsetHeight*.9:0,xl=P0+22,xr=W-Math.max(28,W*.02);
  low=H;const r=hero.getBoundingClientRect();top=r.top+scrollY;left=r.left;ok=false;
  let at,k,n;
- /* first all stops with each name on one line, then names on two lines on his left, then everywhere, then the later stops of the same project go */
- for(const [tight,skip] of [[0,[]],[1,[]],[2,[]],[2,[4]],[2,[3,4]]]){
+ /* first all stops with each name on one line, then names on two lines on his left, then everywhere, then a stop goes. An even split comes before long lines. */
+ for(const [tight,skip,few,many] of [[0,[],2,3],[1,[],2,3],[2,[],2,3],[0,[],1,1],[2,[],1,1],[2,[3],1,2],[2,[4],1,2],[2,[3,4],1,2]]){
   stops=all.filter((a,i)=>{const out=skip.includes(i);a.parentNode.hidden=out;return !out});n=stops.length;
   /* k stops hang on his left, the others on his right: as even as the room allows */
-  for(k=n>>1;k>0&&W>=1000;k--){at=[];stops.forEach((a,i)=>a.classList.toggle('tight',tight>(i<k?0:1)));const size=stops.map(a=>[a.offsetWidth,a.offsetHeight]);let y=nb?nb+34:60;
+  for(k=many;k>=few&&W>=1000;k--){at=[];stops.forEach((a,i)=>a.classList.toggle('tight',tight>(i<k?0:1)));const size=stops.map(a=>[a.offsetWidth,a.offsetHeight]);let y=nb?nb+34:60;
    for(let i=0;i<k;i++){const [a,b]=size[i];for(let v=y;v<head+h*.42&&v<H-90;v+=4){const e=worst(LEFT,v-b/2-4,v+b/2+4,Math.min);if(e===null||xl+a+10<=e){at[i]=[xl,v];y=v+b+22;break}}if(!at[i])break}
    if(at.length<k)continue;
    /* on the right: as far apart as they can be, and in turn a little further in, so the rope swings */
-   const m=n-k;for(let p=104;p>=50&&!ok;p-=3){const t=[];for(let q=0,v=0;q<m;q++){const [a,b]=size[n-1-q];v=q?Math.max(v+p,v+b/2+size[n-q][1]/2+10):22+b/2;const e=worst(RIGHT,v-b/2-10,v+b/2+10,Math.max),free=xr-a-8-Math.max(e??0,nb&&v-b/2<nb?nr+14:0);if(free<0||v>head+h*.26)break;t.push([xr-(q%2===m%2?0:Math.min(free,W*.034)),v])}if(t.length===m){at.push(...t.reverse());ok=true}}
+   const m=n-k;for(let p=104;p>=50&&!ok;p-=3){const t=[];for(let q=0,v=0;q<m;q++){const [a,b]=size[n-1-q];v=q?Math.max(v+p,v+b/2+size[n-q][1]/2+10):22+b/2;const e=worst(RIGHT,v-b/2-10,v+b/2+10,Math.max),free=xr-a-8-Math.max(e??0,nb&&v-b/2<nb?nr+14:0,...at.slice(0,k).map(([x,u],i)=>Math.abs(u-v)<(size[i][1]+b)/2+6?x+size[i][0]+16:0));if(free<0||v>head+h*.26)break;t.push([xr-(q%2===m%2?0:Math.min(free,W*.034)),v])}if(t.length===m){at.push(...t.reverse());ok=true}}
    if(ok)break}
   if(ok)break}
  box.classList.toggle('on',ok);if(!ok)return;

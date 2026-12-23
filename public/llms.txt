@@ -20,11 +20,11 @@
 - Centient: a money tracker that reads the payment messages on your phone, with your permission, and suggests a category for each one. It is a private Android app.
 - Land registry: it keeps the record of who owns which plot of land on a blockchain, so if someone changes an old record, everyone else can find out. It was his final-year project, and it came runners-up in a competition arranged by Secure Meters.
 
-## Recognition, oldest first
+## Recognition
 
+- Jul 2026: 3rd place, Google Build with AI: Code for Communities, among 7,000+ teams. Certificate: https://certificate.hack2skill.com/verify/2026CFC-W00041
 - Runners-up, competition arranged by Secure Meters (land registry, his final-year project).
 - Apr 2026: Winner, internal hackathon, WonderLend Hubs (AI invoice portal).
-- Jul 2026: 3rd place, Google Build with AI: Code for Communities, among 7,000+ teams. Certificate: https://certificate.hack2skill.com/verify/2026CFC-W00041
 - Sep 2026: AI Bodh session, presented to 125+ colleagues.
 
 ## Career

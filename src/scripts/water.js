@@ -52,8 +52,9 @@ function ribbon(a,b,k){if(xy.length<(b-a)*4+8)xy=new Float32Array((b-a)*4+400);l
  const m=n/2,q=(m+2)*10;if(verts.length<q)verts=new Float32Array(q+2000);let o=0;const pair=(x,y,u,v)=>{for(let e=1;e>-2;e-=2){verts[o++]=x;verts[o++]=y;verts[o++]=u;verts[o++]=v;verts[o++]=e}};
  pair(-40,xy[1],0,0);for(let i=0;i<m;i++){const h=Math.max(0,i-1)*2,z=Math.min(m-1,i+1)*2,dx=xy[z]-xy[h],dy=xy[z+1]-xy[h+1],l=Math.hypot(dx,dy)||1;pair(xy[i*2],xy[i*2+1],dy/l,-dx/l)}pair(-40,xy[n-1],0,0);
  gl.bufferData(gl.ARRAY_BUFFER,verts.subarray(0,o),gl.DYNAMIC_DRAW);return m}
-/* The canvas follows in big steps, long before its edge comes into view. */
-function follow(){const t=-L.top,z=t+innerHeight,m=innerHeight*.3;if(wy>=0&&(t>wy+m||!wy)&&(z<wy+wh-m||wy+wh>=H))return false;const y=clamp(Math.round(t-(wh-innerHeight)/2),0,Math.max(0,H-wh));if(y===wy)return false;wy=y;cv.style.transform=`translateY(${y}px)`;return true}
+/* The canvas follows in big steps, long before its edge comes into view. Its spare part lies ahead, on the side the page is heading for, so it steps half as often. */
+let t0=0;
+function follow(){const t=-L.top,z=t+innerHeight,m=innerHeight*.25,up=t<t0;t0=t;if(wy>=0&&(t>wy+m||!wy)&&(z<wy+wh-m||wy+wh>=H))return false;const y=clamp(Math.round(up?z+m*1.6-wh:t-m*1.6),0,Math.max(0,H-wh));if(y===wy)return false;wy=y;cv.style.transform=`translateY(${y}px)`;return true}
 let k0=0;
 function draw(k,all){k0=k;all=follow()||all;/* only where the line has left its last picture; D is how far out it was drawn */
  let p=1e9,q=-1e9,m=0;if(all){p=wy;q=wy+wh;D.fill(0)}else for(let i=lo;i<=hi;i++){const u=U[i]+V[i]*k,o=D[i];if(u-o<.1&&o-u<.1&&(u||!o))continue;const y=Y[i];if(y<p)p=y;if(y>q)q=y;m=Math.max(m,u,-u,o,-o)}if(p>q)return;p=Math.max(wy,Math.floor((p-96-wy)*dpr)/dpr+wy);q=Math.min(wy+wh,Math.ceil((q+96-wy)*dpr)/dpr+wy);if(p>=q)return;

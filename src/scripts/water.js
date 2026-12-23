@@ -114,9 +114,12 @@ function step(dt){if(P.frozen||running&&!P.busy&&settled>3&&asleep())return fals
 
 /* One loop for everything. It stops as soon as nothing moves. */
 let raf=0,last=0;
-/* A device whose own work takes more than 10 ms in most frames, for a second or more, is slow. A busy moment on a quick one is not. From then on the pile stays put, nothing swings, and a thrown name just slides and stops. */
-export let slow=false;let late=0;const weigh=ms=>{info.ms=ms;late=Math.max(0,late+(ms>10?1:-1));if(late>60)info.slow=slow=true};
-function frame(t){raf=0;const t0=performance.now();const dt=clamp((t-last)/1000,.004,.034);last=t;const m=ride(dt),a=touchSkin(dt),b=step(dt);let c=m;for(const f of frames)c=f(dt,m,rest)||c;draw(rest);info.frames++;if(!slow)weigh(performance.now()-t0);if(c||P.sp>4&&a||b&&!calm||P.press&&!calm)wake()}
+/* A device whose own work takes more than 10 ms in most frames, for three seconds in all, is slow. A busy moment on a quick one is not. While it is slow the pile stays put, nothing swings, and a thrown name just slides and stops.
+   When the frames are light again for a good while, everything comes back; each time it falls behind again, that takes twice as long. */
+export let slow=false;let late=0,light=0,calmFor=6;const weigh=(ms,dt)=>{info.ms=ms;
+ if(slow){light=Math.max(0,light+(ms<6?dt:ms>10?-6*dt:0));if(light>calmFor){info.slow=slow=false;late=0;calmFor*=2}}
+ else{late=Math.max(0,late+(ms>10?dt:-2*dt));if(late>3){info.slow=slow=true;light=0}}};
+function frame(t){raf=0;const t0=performance.now();const dt=clamp((t-last)/1000,.004,.034);last=t;const m=ride(dt),a=touchSkin(dt),b=step(dt);let c=m;for(const f of frames)c=f(dt,m,rest)||c;draw(rest);info.frames++;weigh(performance.now()-t0,dt);if(c||P.sp>4&&a||b&&!calm||P.press&&!calm)wake()}
 export function wake(){if(!raf&&!still.matches&&N){if(performance.now()-last>60)last=performance.now()-16;raf=requestAnimationFrame(frame)}}
 export const info={frames:0,ms:0,slow:false,get awake(){return !!raf},peak(){let m=0;for(let i=lo;i<=hi;i++)m=Math.max(m,Math.abs(U[i]));return m}};
 

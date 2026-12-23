@@ -157,7 +157,7 @@ const home=b=>{b.mode='home';b.land=false;if(Math.abs(b.y-b.hy)>innerHeight){b.x
 tidy.onclick=()=>{if(!out)return;if(bodies.some(b=>b.stay&&lost(b)))pile();for(const b of bodies)if(b.shown&&b.mode!=='home'&&!b.stay&&!b.own)home(b);mess(false);wake()};
 
 /* ---- for the demos ---- */
-const world=window.World={info,refresh,splashAt,get busy(){return {act:act.filter(b=>!b.sleep).map(b=>[b.el.textContent.trim().slice(0,9),b.vx|0,b.vy|0,+b.w.toFixed(2),+b.age?.toFixed(2),b.touch,b.near]),tight:tights.filter(t=>t.lit).length,hung:hung.filter(t=>t.lit).length,home:bodies.filter(b=>b.shown&&b.mode==='home'&&(b.vx||b.vy||b.w)).map(b=>[b.el.className,b.y-b.hy,b.vy,b.land]),stir:L.stir}},
+const world=window.World={info,refresh,splashAt,
  /* Seat a loose thing in a slot (or send it home with no slot). The layout is read once, in the next frame, however many are seated. */
  seat(el,slot){const b=byEl.get(el);if(!b)return;b.seat=slot||null;home(b);stale=true;wake()},
  /* Let a thing go, with a push. firm: the skin will hold it. through: it goes through at the first touch. */
